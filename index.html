@@ -784,6 +784,15 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
   /* ============ 청첩장 공유하기 ============ */
+  /* ============ 하객 사진 업로드 ============ */
+  .photo-upload{padding:0 30px;text-align:center;}
+  .pu-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.7;margin:0 0 18px;}
+  .pu-box{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--white);}
+  .pu-pick{display:block;width:100%;box-sizing:border-box;}
+  .pu-status{font-size:13px;color:var(--ink-soft);margin:12px 0 0;min-height:18px;}
+  .pu-bar{height:6px;border-radius:3px;background:var(--parchment-deep);margin-top:10px;overflow:hidden;}
+  .pu-bar>i{display:block;height:100%;width:0;background:var(--moss);transition:width .2s;}
+
   .share{padding:0 30px;text-align:center;}
   .share-actions{
     display:flex;
@@ -1414,6 +1423,23 @@
     <svg viewBox="0 0 120 22" fill="none"><path d="M2 11 C 30 -4, 45 26, 60 11 S 90 -4, 118 11" stroke="#C97B8C" stroke-width="1"/><circle cx="60" cy="11" r="2.4" fill="#C7A08F"/></svg>
   </div>
 
+  <!-- ============ 하객 사진 업로드 (신랑·신부만 열람 가능) ============ -->
+  <section class="photo-upload reveal">
+    <p class="section-eyebrow">Photos</p>
+    <h2 class="section-title">사진 남기기</h2>
+    <p class="pu-desc">결혼식에서 담으신 사진을 보내주세요.<br>올려주신 사진은 신랑·신부만 볼 수 있어요.</p>
+    <div class="pu-box">
+      <input id="puInput" type="file" accept="image/*" multiple hidden>
+      <button class="rsvp-submit pu-pick" id="puPick" type="button">사진 선택해서 올리기</button>
+      <div class="pu-bar" id="puBar" hidden><i id="puBarFill"></i></div>
+      <p class="pu-status" id="puStatus"></p>
+    </div>
+  </section>
+
+  <div class="divider reveal">
+    <svg viewBox="0 0 120 22" fill="none"><path d="M2 11 C 30 -4, 45 26, 60 11 S 90 -4, 118 11" stroke="#C97B8C" stroke-width="1"/><circle cx="60" cy="11" r="2.4" fill="#C7A08F"/></svg>
+  </div>
+
   <!-- ============ 청첩장 공유하기 ============ -->
   <section class="share reveal">
     <p class="section-eyebrow">Share</p>
@@ -2033,6 +2059,65 @@
     rsvpFormView.hidden = true;
     rsvpDoneView.hidden = false;
   }
+
+  /* ---------- 하객 사진 업로드 (Supabase Storage, 비공개 버킷) ---------- */
+  var puInput = document.getElementById('puInput');
+  var puPick = document.getElementById('puPick');
+  var puStatus = document.getElementById('puStatus');
+  var puBar = document.getElementById('puBar');
+  var puBarFill = document.getElementById('puBarFill');
+  var PU_BUCKET = 'wedding-photos';
+  var PU_MAX_SIDE = 2000;
+
+  function puResize(file){
+    // 긴 변 2000px, JPEG 85%로 줄여서 용량 절약 (실패하면 원본 사용)
+    return new Promise(function(resolve){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var r = Math.min(1, PU_MAX_SIDE / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function(b){ resolve(b || file); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+  function puName(){
+    var t = Date.now().toString(36), r = Math.random().toString(36).slice(2, 8);
+    return t + '-' + r + '.jpg';
+  }
+
+  puPick.addEventListener('click', function(){ puInput.click(); });
+  puInput.addEventListener('change', function(){
+    var files = Array.prototype.slice.call(puInput.files || []);
+    puInput.value = '';
+    if (!files.length) return;
+    if (!sb) { showToast('사진 업로드를 준비 중입니다'); return; }
+    puPick.disabled = true; puBar.hidden = false; puBarFill.style.width = '0%';
+    var done = 0, ok = 0, fail = 0;
+    function next(i){
+      if (i >= files.length) {
+        puPick.disabled = false; puBar.hidden = true;
+        puStatus.textContent = ok + '장 업로드 완료. 감사합니다!' + (fail ? ' (' + fail + '장 실패)' : '');
+        return;
+      }
+      puStatus.textContent = (i + 1) + ' / ' + files.length + '장 올리는 중...';
+      puResize(files[i]).then(function(blob){
+        if (blob.size > 5 * 1024 * 1024) { fail++; return; }
+        return sb.storage.from(PU_BUCKET)
+          .upload(puName(), blob, { contentType: 'image/jpeg', upsert: false })
+          .then(function(res){ if (res.error) fail++; else ok++; });
+      }).catch(function(){ fail++; }).then(function(){
+        done++; puBarFill.style.width = Math.round(done / files.length * 100) + '%';
+        next(i + 1);
+      });
+    }
+    next(0);
+  });
 
   /* ---------- 방명록 (Supabase) ---------- */
   // ⚠️ 본인 Supabase 프로젝트의 값으로 교체해야 방명록이 실제로 저장/공유됩니다.
