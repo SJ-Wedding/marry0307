@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -72,6 +72,33 @@
     min-height:100vh;
   }
 
+  /* ============ 글씨 크게 보기 ============ */
+  .fs-toggle{
+    position:fixed;top:12px;right:12px;z-index:90;
+    height:34px;padding:0 12px;border:0;border-radius:17px;
+    background:rgba(255,253,251,.88);color:var(--ink);font:inherit;font-size:13px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;
+  }
+  .fs-toggle[aria-pressed="true"]{background:var(--ink);color:var(--white);}
+  html.large .wrap{zoom:1.15;}
+  html.large .hero{height:calc(var(--vh, 1vh) * 100 / 1.15);}
+
+  /* ============ 상단 바로가기 ============ */
+  html{scroll-behavior:smooth;}
+  #secDate,#secLoc,#secHeart{scroll-margin-top:64px;}
+  .quicknav{
+    position:fixed;top:12px;left:12px;right:132px;z-index:89;height:34px;
+    display:flex;border-radius:17px;overflow:hidden;background:rgba(255,253,251,.92);
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
+    opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .25s, transform .25s;
+  }
+  .quicknav.show{opacity:1;pointer-events:auto;transform:none;}
+  .quicknav a,.quicknav button{
+    flex:1;display:flex;align-items:center;justify-content:center;border:0;background:none;
+    font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer;padding:0 2px;
+  }
+  .quicknav a+a,.quicknav a+button{border-left:1px solid var(--line);}
+
   /* ============ 꽃잎 효과 캔버스 ============ */
   #petalCanvas{
     position:fixed;
@@ -137,9 +164,9 @@
     letter-spacing:.5px;
   }
   .hero-eyebrow{
-    font-size:12px;
-    letter-spacing:4px;
-    color:rgba(255,253,249,.8);
+    font-size:14px;
+    letter-spacing:1.5px;
+    color:rgba(255,253,249,.85);
     margin-bottom:14px;
   }
   .hero-title{
@@ -150,19 +177,23 @@
     line-height:1.35;
   }
   .hero-names{
-    font-family:'Cormorant Garamond',serif;
-    font-style:italic;
-    font-weight:500;
-    font-size:24px;
-    letter-spacing:.8px;
+    font-family:'Noto Serif KR',serif;
+    font-weight:600;
+    font-size:21px;
+    letter-spacing:1px;
     color:rgba(255,253,249,.96);
     margin-bottom:12px;
     text-shadow:0 2px 10px rgba(0,0,0,.35);
   }
   .hero-date{
-    font-size:13px;
-    letter-spacing:1.5px;
-    color:rgba(255,253,249,.82);
+    font-size:15px;
+    letter-spacing:.3px;
+    color:rgba(255,253,249,.92);
+    margin-bottom:4px;
+  }
+  .hero-venue{
+    font-size:14px;
+    color:rgba(255,253,249,.85);
   }
   .scroll-cue{
     position:absolute;
@@ -201,6 +232,13 @@
     letter-spacing:0;
   }
   .intro-quote b{color:var(--ink);font-weight:600;}
+  .intro-family{
+    margin:34px 0 0;padding-top:26px;border-top:1px solid var(--line);
+    display:flex;flex-direction:column;gap:8px;
+    font-size:15px;color:var(--ink);
+  }
+  .intro-family em{font-style:normal;color:var(--ink-soft);margin:0 5px 0 2px;font-size:13.5px;}
+  .intro-family b{font-weight:700;}
 
   /* ============ 섹션 공통 타이틀 ============ */
   .section-eyebrow{
@@ -280,6 +318,8 @@
     z-index:2;
   }
   .cal-heart svg{width:100%;height:100%;}
+  .cal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
+  .cal-actions .mini-btn{flex-direction:row;padding:13px 6px;font-size:12.5px;}
   .cal-caption{
     margin-top:16px;
     font-size:14px;
@@ -495,6 +535,7 @@
   /* ============ 오시는 길 ============ */
   .location{padding:0 30px;}
   .map-frame{
+    cursor:pointer;
     display:block;
     width:100%;
     position:relative;
@@ -531,8 +572,6 @@
     z-index:0;
   }
   /* 지도 SDK가 컨테이너의 position을 바꿔도 높이가 0이 되지 않도록 !important + 명시적 크기 지정 */
-  .naver-map{position:absolute!important;top:0;left:0;right:0;bottom:0;width:100%!important;height:100%!important;min-height:200px;z-index:3;border-radius:6px 6px 0 0;overflow:hidden;}
-  .naver-map[hidden]{display:none;}
   .map-pin{
     position:absolute;
     left:50%;top:50%;
@@ -622,6 +661,11 @@
     cursor:pointer;
   }
   .venue-address + .copy-address-link{display:block;width:fit-content;}
+  .venue-call{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .venue-call a{
+    display:flex;align-items:center;justify-content:center;height:48px;border-radius:8px;
+    background:var(--ink);color:var(--white);font-size:15px;font-weight:700;
+  }
   .venue-note{
     text-align:center;
     font-size:12.5px;
@@ -724,75 +768,40 @@
   }
   .parent-col > .icon-btn{margin:0 auto;}
 
-  /* ============ 마음 전하기 (이름 표기) ============ */
-  .heart-box{
-    border:1px solid var(--line);border-radius:6px;background:var(--white);
-    padding:26px 20px;margin-bottom:16px;text-align:center;
+  /* ============ 마음 전하기 (전화 + 계좌 아코디언) ============ */
+  .heart-thanks{text-align:center;font-size:13.5px;line-height:1.85;color:var(--ink-soft);margin:0 0 20px;}
+  .heart-box{border:1px solid var(--line);border-radius:6px;background:var(--white);padding:22px 16px;}
+  .heart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 2px;}
+  .heart-row-main{padding-top:0;}
+  .heart-main{font-size:18px;font-weight:600;}
+  .heart-name{font-size:15px;}
+  .heart-parents{font-size:12.5px;color:var(--ink-soft);margin:10px 2px 2px;}
+  .heart-call{
+    flex-shrink:0;display:flex;align-items:center;gap:5px;height:38px;padding:0 13px;
+    border-radius:19px;background:var(--ink);color:var(--white);font-size:13.5px;font-weight:600;
   }
-  .heart-main{font-size:18px;font-weight:600;margin:0 0 12px;}
-  .heart-parents{font-size:13px;color:var(--ink-soft);margin:0 0 6px;}
-  .heart-names{display:flex;justify-content:center;gap:18px;font-size:14.5px;margin:0;}
-  .heart-line{height:1px;background:var(--line);margin:22px 28px;}
-
-  .congrats-group{font-size:13px;font-weight:700;color:var(--moss-deep);margin:18px 2px 10px;}
-  .congrats-panel > .congrats-group:first-child{margin-top:4px;}
-  .cg-account-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-  .cg-account{font-size:14px;line-height:1.5;}
+  .heart-call svg{width:15px;height:15px;}
+  .heart-call:active{opacity:.85;}
+  .heart-line{height:1px;background:var(--line);margin:22px 8px;}
+  .acct{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--parchment);overflow:hidden;}
+  .acct summary{
+    list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;font-size:14.5px;font-weight:700;
+  }
+  .acct summary::-webkit-details-marker{display:none;}
+  .acct summary::after{content:'+';font-size:20px;line-height:1;color:var(--moss-deep);}
+  .acct[open] summary::after{content:'−';}
+  .acct-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 12px 14px;border-top:1px solid var(--line);}
+  .acct-info{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .acct-who{font-size:12.5px;color:var(--ink-soft);}
+  .acct-num{font-size:13.5px;font-weight:600;white-space:nowrap;letter-spacing:-.2px;}
   .cg-copy{
-    flex-shrink:0;display:flex;align-items:center;gap:5px;height:36px;padding:0 12px;
-    border:0;border-radius:7px;background:var(--gold);color:var(--white);
-    font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    flex-shrink:0;display:flex;align-items:center;gap:4px;height:38px;padding:0 11px;
+    border:0;border-radius:8px;background:var(--gold);color:var(--white);
+    font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
   }
   .cg-copy svg{width:15px;height:15px;}
   .cg-copy:active{opacity:.85;}
-
-  /* ============ 축하 마음 전하기 버튼 / 팝업 ============ */
-  .congrats-btn{
-    display:flex;align-items:center;justify-content:space-between;
-    width:100%;margin-top:6px;padding:0 20px;height:52px;
-    border:0;border-radius:8px;background:var(--gold);color:var(--white);
-    font:inherit;font-size:15px;font-weight:600;cursor:pointer;
-  }
-  .congrats-btn svg{width:22px;height:22px;}
-  .congrats-btn:active{opacity:.85;}
-  .congrats-overlay{
-    position:fixed;inset:0;z-index:200;background:rgba(38,20,25,.55);
-    display:flex;align-items:flex-end;justify-content:center;
-  }
-  .congrats-modal{
-    position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;
-    background:var(--parchment);border-radius:18px 18px 0 0;padding:44px 22px 28px;
-    animation:cgUp .28s ease;
-  }
-  @keyframes cgUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-  .congrats-close{
-    position:absolute;top:12px;right:14px;width:36px;height:36px;border:0;background:none;
-    color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;
-  }
-  .congrats-close svg{width:22px;height:22px;}
-  .congrats-title{text-align:center;font-size:21px;font-weight:600;margin:0 0 6px;}
-  .congrats-sub{text-align:center;font-size:12.5px;line-height:1.75;color:var(--ink-soft);margin:0 0 20px;}
-  .congrats-tabs{display:flex;margin-bottom:18px;}
-  .congrats-tab{
-    flex:1;padding:12px 0;border:0;border-bottom:2px solid var(--line);background:none;
-    font:inherit;font-size:14.5px;color:var(--ink-soft);cursor:pointer;
-  }
-  .congrats-tab.active{color:var(--ink);font-weight:700;border-bottom-color:var(--ink);}
-  .congrats-card{
-    background:var(--white);border-radius:12px;padding:18px 18px 16px;margin-bottom:12px;
-    box-shadow:0 2px 10px rgba(74,44,51,.07);
-  }
-  .congrats-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
-  .congrats-name{font-size:15px;font-weight:600;}
-  .congrats-role{font-size:13px;color:var(--ink-soft);}
-  .congrats-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  .congrats-actions a{
-    display:flex;align-items:center;justify-content:center;height:42px;border-radius:7px;
-    font-size:14px;font-weight:600;color:var(--white);
-  }
-  .cg-sms{background:var(--gold);}
-  .cg-tel{background:var(--ink);}
-  .congrats-actions a:active{opacity:.85;}
 
   /* ============ 갤러리: 마지막 → 첫 사진 부드럽게 교차(페이드) ============ */
   .gallery-fade{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .9s ease;pointer-events:none;}
@@ -811,6 +820,8 @@
   .gb-form .rsvp-input:last-of-type{margin-bottom:0;}
 
   .gb-list{display:flex;flex-direction:column;gap:12px;}
+  .gb-pinned{border:1px solid var(--moss);background:var(--parchment);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+  .gb-pinned .gb-name{color:var(--moss-deep);}
   .gb-empty{text-align:center;font-size:13.5px;color:var(--ink-soft);padding:20px 0;}
 
   .gb-item{
@@ -845,7 +856,8 @@
     line-height:1.7;
     color:var(--ink);
     white-space:pre-wrap;
-    word-break:break-word;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
   }
   .icon-btn{
     width:34px;height:34px;
@@ -1202,6 +1214,10 @@
 </head>
 <body>
 <canvas id="petalCanvas" aria-hidden="true"></canvas>
+<nav class="quicknav" id="quickNav" aria-label="바로가기">
+  <a href="#secDate">일시</a><a href="#secLoc">오시는 길</a><a href="#secHeart">계좌</a><button type="button" id="qnRsvp">참석</button>
+</nav>
+<button class="fs-toggle" id="fsToggle" type="button" aria-pressed="false">가 글씨 크게</button>
 <div class="wrap">
 
   <!-- ============ 1. 히어로 ============ -->
@@ -1209,10 +1225,11 @@
     <div class="hero-bg" id="heroBg"></div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <p class="hero-eyebrow">WE ARE GETTING MARRIED</p>
+      <p class="hero-eyebrow">소중한 분들을 초대합니다</p>
       <h1 class="hero-title serif">결혼합니다</h1>
-      <p class="hero-names script">Suhyeon &amp; Jihyun</p>
-      <p class="hero-date">2027. 03. 07. SUN · AM 11:20</p>
+      <p class="hero-names serif">안수현 · 윤지현</p>
+      <p class="hero-date">2027년 3월 7일 일요일 오전 11시 20분</p>
+      <p class="hero-venue">웨딩스퀘어 강변 4층 그레이스홀</p>
     </div>
     <div class="scroll-cue"></div>
   </section>
@@ -1227,6 +1244,10 @@
       귀한 걸음 하시어 축복해 주시면<br>
       더없이 큰 기쁨으로 간직하겠습니다.
     </p>
+    <p class="intro-family">
+      <span>안기원 · 정영자<em>의 아들</em> <b>수현</b></span>
+      <span>윤희대 · 이윤정<em>의 딸</em> <b>지현</b></span>
+    </p>
   </section>
 
   <div class="divider reveal">
@@ -1234,8 +1255,8 @@
   </div>
 
   <!-- ============ 웨딩 캘린더 ============ -->
-  <section class="calendar reveal">
-    <p class="section-eyebrow">Wedding Day</p>
+  <section class="calendar reveal" id="secDate">
+    <p class="section-eyebrow">예식 일시</p>
     <h2 class="section-title">2027년 3월</h2>
 
     <div class="cal-card">
@@ -1257,6 +1278,10 @@
       </div>
     </div>
     <p class="cal-caption serif">2027년 3월 7일 일요일<br>두 사람이 하나 되는 날입니다</p>
+    <div class="cal-actions">
+      <a class="mini-btn" id="calGoogle" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%EC%88%98%ED%98%84%20%E2%99%A1%20%EC%A7%80%ED%98%84%20%EA%B2%B0%ED%98%BC%EC%8B%9D&amp;dates=20270307T112000/20270307T123000&amp;ctz=Asia/Seoul&amp;location=%EC%9B%A8%EB%94%A9%EC%8A%A4%ED%80%98%EC%96%B4%20%EA%B0%95%EB%B3%80%20(%EC%84%9C%EC%9A%B8%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B4%91%EB%82%98%EB%A3%A8%EB%A1%9C56%EA%B8%B8%2085)">구글 캘린더에 저장</a>
+      <button class="mini-btn" id="calIcs" type="button">아이폰·기타 캘린더 저장</button>
+    </div>
   </section>
 
   <div class="divider reveal">
@@ -1265,7 +1290,7 @@
 
   <!-- ============ 3. 갤러리 ============ -->
   <section class="gallery reveal">
-    <p class="section-eyebrow">Our Moments</p>
+    <p class="section-eyebrow">갤러리</p>
     <h2 class="section-title">우리의 순간들</h2>
     <div class="gallery-inner">
       <div class="gallery-viewport" id="galleryViewport">
@@ -1318,8 +1343,8 @@
   </div>
 
   <!-- ============ 4. 오시는 길 ============ -->
-  <section class="location reveal">
-    <p class="section-eyebrow">Location</p>
+  <section class="location reveal" id="secLoc">
+    <p class="section-eyebrow">위치 안내</p>
     <h2 class="section-title">오시는 길</h2>
 
     <div class="venue-head">
@@ -1332,10 +1357,9 @@
       </div>
     </div>
 
-    <div class="map-frame" id="mapFrame">
+    <div class="map-frame" id="mapFrame" role="button" tabindex="0" aria-label="네이버지도 앱에서 웨딩스퀘어 강변 크게 보기">
       <div class="map-img-wrap">
         <!-- 움직이는 지도(Dynamic Map)가 뜨는 자리. 불러오지 못하면 아래 정적 이미지가 대신 보입니다. -->
-        <div id="naverMap" class="naver-map" hidden></div>
         <!-- 네이버 클라우드플랫폼 Static Map API (Client ID 기반 Referer 인증).
              좌표는 강변테크노마트(웨딩스퀘어 강변) 위치이며 순서는 경도,위도 입니다.
              ⚠️ 이 지도가 실제로 뜨려면 NCP 콘솔 > Maps > Application에서
@@ -1343,11 +1367,12 @@
              'Web 서비스 URL'로 반드시 등록해야 합니다. (Referer 인증)
              혹시 지도가 안 뜨더라도 JS가 자동으로 무료 대체 지도로 바꿔줍니다. -->
         <img class="map-img" id="mapImg"
-             src="https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=800&amp;h=600&amp;center=127.095814,37.535762&amp;level=17&amp;X-NCP-APIGW-API-KEY-ID=d2v451rmkj"
+             src="https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=800&amp;h=600&amp;center=127.095814,37.535762&amp;level=17&amp;markers=type%3Ad%7Csize%3Amid%7Cpos%3A127.095814%2037.535762%7Ccolor%3Ared&amp;X-NCP-APIGW-API-KEY-ID=d2v451rmkj"
+             data-plain="https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=800&amp;h=600&amp;center=127.095814,37.535762&amp;level=17&amp;X-NCP-APIGW-API-KEY-ID=d2v451rmkj"
              data-fallback="https://staticmap.openstreetmap.de/staticmap.php?center=37.535762,127.095814&amp;zoom=17&amp;size=640x480&amp;maptype=mapnik"
              alt="웨딩스퀘어 강변(강변테크노마트) 위치 지도"
              loading="lazy">
-        <div class="map-pin">
+        <div class="map-pin" id="mapPin" hidden>
           <svg viewBox="0 0 34 34" fill="none">
             <path d="M17 33c0-9-14-13.2-14-22A14 14 0 0 1 31 11c0 8.8-14 13-14 22z" fill="#C97B8C"/>
             <circle cx="17" cy="11.5" r="4.5" fill="#FFFDF9"/>
@@ -1355,7 +1380,7 @@
           <span class="map-pin-label">웨딩스퀘어 강변</span>
         </div>
       </div>
-      <div class="map-caption">지도를 움직여 위치를 확인하시고<br>아래 버튼으로 길찾기 앱을 열어보세요</div>
+      <div class="map-caption">지도를 누르면 네이버지도 앱으로 바로 이동해요</div>
     </div>
 
     <div class="venue-actions-mini">
@@ -1403,7 +1428,11 @@
       </div>
     </div>
 
-    <p class="venue-note">길이 헷갈리시면<br>아래 ‘축하 마음 전하기’에서 편하게 연락 주세요.</p>
+    <p class="venue-note">길이 헷갈리시면 편하게 전화 주세요</p>
+    <div class="venue-call">
+      <a href="tel:01012345678">신랑에게 전화</a>
+      <a href="tel:01087654321">신부에게 전화</a>
+    </div>
   </section>
 
   <div class="divider reveal">
@@ -1411,76 +1440,39 @@
   </div>
 
   <!-- ============ 5. 신랑측 / 신부측 연락처 ============ -->
-  <section class="contacts reveal">
-    <p class="section-eyebrow">Congratulations</p>
+  <section class="contacts reveal" id="secHeart">
+    <p class="section-eyebrow">축하의 마음</p>
     <h2 class="section-title">마음 전하기</h2>
+    <p class="heart-thanks">멀리서도 기쁜 마음으로 축하해 주셔서 감사합니다.<br>전해주시는 따뜻한 진심에 깊이 감사드리며,<br>예쁘게 잘 사는 모습으로 보답하겠습니다.</p>
 
     <div class="heart-box">
       <div class="heart-block">
-        <p class="heart-main serif">신랑 안수현</p>
+        <div class="heart-row heart-row-main"><span class="heart-main serif">신랑 안수현</span><a class="heart-call" href="tel:01012345678" aria-label="신랑 안수현에게 전화"><svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>전화하기</a></div>
         <p class="heart-parents">신랑의 부모님</p>
-        <p class="heart-names"><span>아버지 안기원</span><span>어머님 정영자</span></p>
+        <div class="heart-row"><span class="heart-name">아버지 안기원</span><a class="heart-call" href="tel:01000000001" aria-label="아버지 안기원께 전화"><svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>전화하기</a></div>
+        <div class="heart-row"><span class="heart-name">어머니 정영자</span><a class="heart-call" href="tel:01000000002" aria-label="어머니 정영자께 전화"><svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>전화하기</a></div>
+        <details class="acct">
+          <summary>신랑측 계좌번호 보기</summary>
+          <div class="acct-row"><div class="acct-info"><span class="acct-who">신랑 안수현</span><span class="acct-num">국민은행 123456-01-123456</span></div><button class="cg-copy copy-account" type="button" data-account="국민은행 123456-01-123456 안수현" aria-label="신랑 안수현 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div>
+          <div class="acct-row"><div class="acct-info"><span class="acct-who">아버지 안기원</span><span class="acct-num">국민은행 000000-00-000000</span></div><button class="cg-copy copy-account" type="button" data-account="국민은행 000000-00-000000 안기원" aria-label="아버지 안기원 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div>
+          <div class="acct-row"><div class="acct-info"><span class="acct-who">어머니 정영자</span><span class="acct-num">국민은행 000000-00-000001</span></div><button class="cg-copy copy-account" type="button" data-account="국민은행 000000-00-000001 정영자" aria-label="어머니 정영자 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div>
+        </details>
       </div>
       <div class="heart-line"></div>
       <div class="heart-block">
-        <p class="heart-main serif">신부 윤지현</p>
+        <div class="heart-row heart-row-main"><span class="heart-main serif">신부 윤지현</span><a class="heart-call" href="tel:01087654321" aria-label="신부 윤지현에게 전화"><svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>전화하기</a></div>
         <p class="heart-parents">신부의 부모님</p>
-        <p class="heart-names"><span>아버지 윤희대</span><span>어머님 이윤정</span></p>
+        <div class="heart-row"><span class="heart-name">아버지 윤희대</span><a class="heart-call" href="tel:01000000003" aria-label="아버지 윤희대께 전화"><svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>전화하기</a></div>
+        <div class="heart-row"><span class="heart-name">어머니 이윤정</span><a class="heart-call" href="tel:01000000004" aria-label="어머니 이윤정께 전화"><svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>전화하기</a></div>
+        <details class="acct">
+          <summary>신부측 계좌번호 보기</summary>
+          <div class="acct-row"><div class="acct-info"><span class="acct-who">신부 윤지현</span><span class="acct-num">신한은행 110-987-654321</span></div><button class="cg-copy copy-account" type="button" data-account="신한은행 110-987-654321 윤지현" aria-label="신부 윤지현 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div>
+          <div class="acct-row"><div class="acct-info"><span class="acct-who">아버지 윤희대</span><span class="acct-num">신한은행 000-000-000000</span></div><button class="cg-copy copy-account" type="button" data-account="신한은행 000-000-000000 윤희대" aria-label="아버지 윤희대 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div>
+          <div class="acct-row"><div class="acct-info"><span class="acct-who">어머니 이윤정</span><span class="acct-num">신한은행 000-000-000001</span></div><button class="cg-copy copy-account" type="button" data-account="신한은행 000-000-000001 이윤정" aria-label="어머니 이윤정 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div>
+        </details>
       </div>
     </div>
-
-    <button class="congrats-btn" id="congratsOpenBtn" type="button">
-      <span>축하 마음 전하기</span>
-      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
   </section>
-
-  <!-- ============ 축하 마음 전하기 팝업 (연락하기 / 마음 전하기 계좌) ============ -->
-  <div class="congrats-overlay" id="congratsOverlay" hidden>
-    <div class="congrats-modal" role="dialog" aria-modal="true" aria-labelledby="congratsTitle">
-      <button class="congrats-close" id="congratsClose" type="button" aria-label="닫기">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-      <h3 class="congrats-title serif" id="congratsTitle">축하 마음 전하기</h3>
-      <p class="congrats-sub">멀리서도 기쁜 마음으로 축하해 주셔서 감사합니다.<br>전해주시는 따뜻한 진심에 깊이 감사드리며,<br>예쁘게 잘 사는 모습으로 보답하겠습니다.</p>
-      <div class="congrats-tabs" role="tablist">
-        <button class="congrats-tab active" type="button" role="tab" data-tab="contact">연락하기</button>
-        <button class="congrats-tab" type="button" role="tab" data-tab="account">마음 전하기 (계좌)</button>
-      </div>
-      <div class="congrats-panel" data-panel="contact">
-        <p class="congrats-group">신랑측</p>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">안수현</span><span class="congrats-role">신랑</span></div>
-            <div class="congrats-actions"><a class="cg-sms" href="sms:01074763390">문자 보내기</a><a class="cg-tel" href="tel:01074763390">전화하기</a></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">안기원</span><span class="congrats-role">신랑 아버지</span></div>
-            <div class="congrats-actions"><a class="cg-sms" href="sms:01000000001">문자 보내기</a><a class="cg-tel" href="tel:01000000001">전화하기</a></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">정영자</span><span class="congrats-role">신랑 어머니</span></div>
-            <div class="congrats-actions"><a class="cg-sms" href="sms:01000000002">문자 보내기</a><a class="cg-tel" href="tel:01000000002">전화하기</a></div></div>
-        <p class="congrats-group">신부측</p>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">윤지현</span><span class="congrats-role">신부</span></div>
-            <div class="congrats-actions"><a class="cg-sms" href="sms:01087654321">문자 보내기</a><a class="cg-tel" href="tel:01087654321">전화하기</a></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">윤희대</span><span class="congrats-role">신부 아버지</span></div>
-            <div class="congrats-actions"><a class="cg-sms" href="sms:01000000003">문자 보내기</a><a class="cg-tel" href="tel:01000000003">전화하기</a></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">이윤정</span><span class="congrats-role">신부 어머니</span></div>
-            <div class="congrats-actions"><a class="cg-sms" href="sms:01000000004">문자 보내기</a><a class="cg-tel" href="tel:01000000004">전화하기</a></div></div>
-      </div>
-      <div class="congrats-panel" data-panel="account" hidden>
-        <p class="congrats-group">신랑측</p>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">안수현</span><span class="congrats-role">신랑</span></div>
-            <div class="cg-account-row"><span class="cg-account">우리은행 1002-951-841870</span><button class="cg-copy copy-account" type="button" data-account="우리은행 1002-951-841870 안수현" aria-label="신랑 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">안기원</span><span class="congrats-role">신랑 아버지</span></div>
-            <div class="cg-account-row"><span class="cg-account">국민은행 000000-00-000000</span><button class="cg-copy copy-account" type="button" data-account="국민은행 000000-00-000000 안ㅇㅇ" aria-label="신랑 아버지 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">정영자</span><span class="congrats-role">신랑 어머니</span></div>
-            <div class="cg-account-row"><span class="cg-account">국민은행 000000-00-000001</span><button class="cg-copy copy-account" type="button" data-account="국민은행 000000-00-000001 이ㅇㅇ" aria-label="신랑 어머니 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div></div>
-        <p class="congrats-group">신부측</p>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">윤지현</span><span class="congrats-role">신부</span></div>
-            <div class="cg-account-row"><span class="cg-account">신한은행 110-987-654321</span><button class="cg-copy copy-account" type="button" data-account="신한은행 110-987-654321 윤지현" aria-label="신부 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">윤희대</span><span class="congrats-role">신부 아버지</span></div>
-            <div class="cg-account-row"><span class="cg-account">신한은행 000-000-000000</span><button class="cg-copy copy-account" type="button" data-account="신한은행 000-000-000000 윤ㅇㅇ" aria-label="신부 아버지 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div></div>
-          <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">이윤정</span><span class="congrats-role">신부 어머니</span></div>
-            <div class="cg-account-row"><span class="cg-account">신한은행 000-000-000001</span><button class="cg-copy copy-account" type="button" data-account="신한은행 000-000-000001 박ㅇㅇ" aria-label="신부 어머니 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg><span>복사</span></button></div></div>
-      </div>
-    </div>
-  </div>
 
   <div class="divider reveal">
     <svg viewBox="0 0 120 22" fill="none"><path d="M2 11 C 30 -4, 45 26, 60 11 S 90 -4, 118 11" stroke="#C97B8C" stroke-width="1"/><circle cx="60" cy="11" r="2.4" fill="#C7A08F"/></svg>
@@ -1488,7 +1480,7 @@
 
   <!-- ============ 방명록 ============ -->
   <section class="guestbook reveal">
-    <p class="section-eyebrow">Guestbook</p>
+    <p class="section-eyebrow">축하 메시지</p>
     <h2 class="section-title">방명록</h2>
 
     <form class="gb-form" id="gbForm">
@@ -1505,6 +1497,11 @@
       <button class="rsvp-submit" type="submit" style="margin-top:14px">방명록 남기기</button>
     </form>
 
+    <div class="gb-item gb-pinned">
+      <div class="gb-item-head"><span class="gb-name">수현 · 지현</span><span class="gb-time">신랑 · 신부</span></div>
+      <div class="gb-message">소중한 걸음 해주셔서 감사합니다. 남겨주신 축하의 말씀, 오래 간직하겠습니다.</div>
+    </div>
+
     <div class="gb-list" id="gbList">
       <p class="gb-empty" id="gbEmpty">아직 작성된 방명록이 없어요.<br>첫 번째 축하 메시지를 남겨주세요!</p>
     </div>
@@ -1516,7 +1513,7 @@
 
   <!-- ============ 청첩장 공유하기 ============ -->
   <section class="share reveal">
-    <p class="section-eyebrow">Share</p>
+    <p class="section-eyebrow">공유</p>
     <h2 class="section-title">청첩장 공유하기</h2>
     <div class="share-actions">
       <button class="share-btn share-kakao" id="shareKakaoBtn" type="button">
@@ -1533,10 +1530,11 @@
   <!-- ============ 푸터 ============ -->
   <footer class="footer reveal">
     <p class="footer-line">
-      바쁘신 중에도 참석이 어려우신 분들을 위해<br>
-      마음만으로도 축하해 주시면 감사하겠습니다.
+      바쁘신 중에도 귀한 걸음 해주시거나<br>
+      멀리서 따뜻한 마음으로 축복해 주시는<br>
+      모든 분들께 깊이 감사드립니다.
     </p>
-    <p class="footer-mark">Suhyeon &amp; Jihyun, 2027</p>
+    <p class="footer-mark">수현 · 지현, 2027</p>
   </footer>
 
 </div>
@@ -1579,7 +1577,7 @@
     </button>
 
     <div id="rsvpFormView">
-      <p class="rsvp-eyebrow script">RSVP</p>
+      <p class="rsvp-eyebrow">참석 여부</p>
       <h3 class="rsvp-title serif" id="rsvpTitle">참석 여부를 알려주세요</h3>
       <p class="rsvp-desc">전달주신 내용은 신랑·신부에게 바로 전달됩니다.</p>
 
@@ -1591,6 +1589,19 @@
         <div class="rsvp-radio-group">
           <label class="rsvp-radio"><input type="radio" name="rsvpAttend" value="참석" checked><span>참석합니다</span></label>
           <label class="rsvp-radio"><input type="radio" name="rsvpAttend" value="불참"><span>참석이 어려워요</span></label>
+        </div>
+
+        <label class="rsvp-label">신랑측 / 신부측 *</label>
+        <div class="rsvp-radio-group">
+          <label class="rsvp-radio"><input type="radio" name="rsvpSide" value="신랑측" checked><span>신랑측</span></label>
+          <label class="rsvp-radio"><input type="radio" name="rsvpSide" value="신부측"><span>신부측</span></label>
+        </div>
+
+        <label class="rsvp-label">식사 여부 *</label>
+        <div class="rsvp-radio-group">
+          <label class="rsvp-radio"><input type="radio" name="rsvpMeal" value="식사 함" checked><span>식사 함</span></label>
+          <label class="rsvp-radio"><input type="radio" name="rsvpMeal" value="식사 안 함"><span>식사 안 함</span></label>
+          <label class="rsvp-radio"><input type="radio" name="rsvpMeal" value="미정"><span>미정</span></label>
         </div>
 
         <label class="rsvp-label" for="rsvpCount">참석 인원</label>
@@ -1624,7 +1635,6 @@
      방명록이 실제로 저장/공유됩니다. 설정 방법은 채팅 안내를 참고하세요.
      이 값들(project URL, anon key)은 공개되어도 되는 값입니다(비밀키 아님) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script id="naverMapsSdk" src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=d2v451rmkj" async defer></script>
 
 <!-- ============ 카카오톡 공유하기용 SDK ============
      ⚠️ 아래 JS 코드의 KAKAO_JS_KEY를 본인의 카카오 개발자 앱 JavaScript 키로
@@ -1643,82 +1653,29 @@
   window.addEventListener('resize', setVH);
   window.addEventListener('orientationchange', setVH);
 
-  /* ---------- 네이버 지도 (Dynamic Map: 이동/확대 가능) ---------- */
-  // 불러오기 실패·인증 실패 시에는 아래 정적 이미지가 그대로 보입니다.
-  var VENUE_LAT = 37.535762, VENUE_LNG = 127.095814;
-  var MAP_DEBUG = /[?&]debug=1/.test(location.search);
-  // 주소 끝에 ?debug=1 을 붙여 열면 지도 위에 진행 상태가 표시됩니다 (원인 확인용)
-  function mapLog(msg, isErr){
-    if (isErr) console.error('[naver-map]', msg); else console.log('[naver-map]', msg);
-    if (!MAP_DEBUG) return;
-    var el = document.getElementById('mapDebug');
-    if (!el) {
-      el = document.createElement('div'); el.id = 'mapDebug';
-      el.style.cssText = 'position:absolute;left:0;right:0;bottom:0;z-index:9;background:rgba(0,0,0,.75);color:#fff;font-size:11px;line-height:1.5;padding:6px 8px;white-space:pre-wrap;';
-      var wrap = document.querySelector('.map-img-wrap'); if (wrap) wrap.appendChild(el);
-    }
-    el.textContent += msg + '\n';
-  }
-  function showNaverMap(){
-    var box = document.getElementById('naverMap');
-    if (!box) return;
-    if (!window.naver || !naver.maps) { mapLog('SDK 객체(naver.maps)가 없음', true); return; }
-    var map;
-    try {
-      box.hidden = false;
-      var pos = new naver.maps.LatLng(VENUE_LAT, VENUE_LNG);
-      map = new naver.maps.Map(box, {
-        center: pos, zoom: 17,
-        zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT },
-        scaleControl: true, mapDataControl: false, logoControl: true
-      });
-      mapLog('지도 생성 완료 (크기 ' + box.offsetWidth + 'x' + box.offsetHeight + ')');
-      setTimeout(function(){ try { map.refresh ? map.refresh(true) : naver.maps.Event.trigger(map, 'resize'); } catch (e) {} mapLog('0.5초 후 크기 ' + box.offsetWidth + 'x' + box.offsetHeight); }, 500);
-    } catch (err) {
-      box.hidden = true; mapLog('지도 생성 오류: ' + err, true); return;
-    }
-    // 마커가 실패해도 지도는 그대로 보이도록 따로 처리
-    try {
-      // 아이콘을 지정하지 않아 네이버 지도 기본 핀이 표시됩니다
-      var marker = new naver.maps.Marker({ map: map, position: map.getCenter(), draggable: MAP_DEBUG });
-      if (MAP_DEBUG) {
-        // 위치 보정용: 핀을 끌거나 지도를 눌러 옮기면 좌표가 표시됩니다
-        var report = function(ll){ mapLog('좌표 lat=' + ll.lat().toFixed(6) + ' lng=' + ll.lng().toFixed(6)); };
-        naver.maps.Event.addListener(marker, 'dragend', function(e){ report(e.coord); });
-        naver.maps.Event.addListener(map, 'click', function(e){ marker.setPosition(e.coord); report(e.coord); });
-      }
-    } catch (err) { mapLog('마커 오류: ' + err, true); }
-  }
-  // 인증 실패(등록되지 않은 주소 등) 시 지도 영역을 숨기고 정적 이미지로 되돌림
-  window.navermap_authFailure = function(){
-    var box = document.getElementById('naverMap'); if (box) box.hidden = true;
-    mapLog('인증 실패: NCP Application의 Web 서비스 URL(' + location.origin + ')과 Dynamic Map 설정을 확인하세요', true);
-  };
-  (function(){
-    var sdk = document.getElementById('naverMapsSdk');
-    if (window.naver && naver.maps) { showNaverMap(); }
-    else if (sdk) {
-      sdk.addEventListener('load', showNaverMap);
-      sdk.addEventListener('error', function(){ mapLog('지도 SDK 스크립트를 불러오지 못함 (네트워크/차단)', true); });
-    }
-  })();
-
   /* ---------- 지도 이미지 로드 실패 시 무료 대체 지도로 자동 전환 ---------- */
   var mapImg = document.getElementById('mapImg');
+  var mapPin = document.getElementById('mapPin');
   if (mapImg) {
-    var mapTried = 0;
+    // 1순위: 네이버 기본 마커가 포함된 지도 → 2순위: 마커 없는 지도 + 직접 그린 핀 → 3순위: 무료 대체 지도 → 4순위: 안내 문구
+    var mapStep = 0;
+    mapImg.addEventListener('load', function(){
+      if (mapStep === 0) { mapPin.hidden = true; }      // 네이버 마커가 이미 그려져 있으므로 핀 겹치지 않게
+      else { mapPin.hidden = false; }
+    });
     mapImg.addEventListener('error', function(){
-      var fallback = mapImg.getAttribute('data-fallback');
-      if (mapTried === 0 && fallback) { mapTried = 1; mapImg.src = fallback; return; }
-      // 대체 지도까지 실패하면 깨진 이미지 대신 안내 문구를 보여줌
+      mapStep++;
+      if (mapStep === 1) { mapImg.src = mapImg.getAttribute('data-plain'); return; }
+      if (mapStep === 2) { mapImg.src = mapImg.getAttribute('data-fallback'); return; }
       var wrap = mapImg.parentNode;
       mapImg.style.display = 'none';
-      var pin = wrap.querySelector('.map-pin'); if (pin) pin.style.display = 'none';
+      mapPin.hidden = true;
       wrap.style.display = 'flex'; wrap.style.alignItems = 'center'; wrap.style.justifyContent = 'center';
       wrap.style.background = 'var(--parchment-deep)'; wrap.style.minHeight = '180px';
       wrap.insertAdjacentHTML('beforeend', '<div style="text-align:center;color:var(--ink-soft);font-size:13.5px;line-height:1.7;padding:20px">웨딩스퀘어 강변<br>서울특별시 광진구 광나루로56길 85<br>아래 지도 버튼을 눌러 길을 찾아보세요</div>');
     });
   }
+
 
   /* ---------- 진입 시 꽃잎 효과 ---------- */
   var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2055,6 +2012,11 @@
       encodeURIComponent('웨딩스퀘어 강변') + '&appname=wedding-invitation';
     openAppWithFallback(scheme, 'https://naver.me/FdCx2LFq');
   }
+  var mapFrameEl = document.getElementById('mapFrame');
+  if (mapFrameEl) {
+    mapFrameEl.addEventListener('click', goToNaverMap);
+    mapFrameEl.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToNaverMap(); } });
+  }
   var naverBtn = document.getElementById('naverBtn');
   if (naverBtn) naverBtn.addEventListener('click', goToNaverMap);
 
@@ -2214,6 +2176,10 @@
     data.append(RSVP_CONFIG.entry.attend, rsvpForm.querySelector('input[name="rsvpAttend"]:checked').value);
     data.append(RSVP_CONFIG.entry.count, document.getElementById('rsvpCount').value);
     data.append(RSVP_CONFIG.entry.phone, document.getElementById('rsvpPhone').value);
+    // 구글 폼에 새 질문을 만들 필요 없이, 기존 '메시지' 칸에 구분·식사 여부를 함께 보냅니다.
+    data.append(RSVP_CONFIG.entry.message,
+      '구분: ' + rsvpForm.querySelector('input[name="rsvpSide"]:checked').value +
+      ' / 식사: ' + rsvpForm.querySelector('input[name="rsvpMeal"]:checked').value);
 
     // 구글 폼은 CORS 응답을 주지 않으므로 no-cors로 전송하고 성공으로 간주합니다.
     fetch(RSVP_CONFIG.formActionUrl, { method: 'POST', mode: 'no-cors', body: data })
@@ -2230,20 +2196,36 @@
     rsvpDoneView.hidden = false;
   }
 
-  /* ---------- 축하 연락하기 팝업 ---------- */
-  var cgOverlay = document.getElementById('congratsOverlay');
-  function cgOpen(){ cgOverlay.hidden = false; document.body.style.overflow = 'hidden'; }
-  function cgClose(){ cgOverlay.hidden = true; document.body.style.overflow = ''; }
-  document.getElementById('congratsOpenBtn').addEventListener('click', cgOpen);
-  document.getElementById('congratsClose').addEventListener('click', cgClose);
-  cgOverlay.addEventListener('click', function(e){ if (e.target === cgOverlay) cgClose(); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !cgOverlay.hidden) cgClose(); });
-  Array.prototype.forEach.call(cgOverlay.querySelectorAll('.congrats-tab'), function(tab){
-    tab.addEventListener('click', function(){
-      var key = tab.getAttribute('data-tab');
-      Array.prototype.forEach.call(cgOverlay.querySelectorAll('.congrats-tab'), function(t){ t.classList.toggle('active', t === tab); });
-      Array.prototype.forEach.call(cgOverlay.querySelectorAll('.congrats-panel'), function(pn){ pn.hidden = pn.getAttribute('data-panel') !== key; });
-    });
+  /* ---------- 상단 바로가기 ---------- */
+  var quickNav = document.getElementById('quickNav');
+  var heroEl = document.querySelector('.hero');
+  function toggleQuickNav(){ quickNav.classList.toggle('show', window.scrollY > heroEl.offsetHeight * 0.7); }
+  window.addEventListener('scroll', toggleQuickNav, { passive: true });
+  toggleQuickNav();
+  document.getElementById('qnRsvp').addEventListener('click', function(){ document.getElementById('rsvpFab').click(); });
+
+  /* ---------- 글씨 크게 보기 ---------- */
+  var fsBtn = document.getElementById('fsToggle');
+  function setLarge(on){
+    document.documentElement.classList.toggle('large', on);
+    fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    fsBtn.textContent = on ? '가 원래대로' : '가 글씨 크게';
+    try { localStorage.setItem('fsLarge', on ? '1' : '0'); } catch (e) {}
+  }
+  fsBtn.addEventListener('click', function(){ setLarge(!document.documentElement.classList.contains('large')); });
+  try { if (localStorage.getItem('fsLarge') === '1') setLarge(true); } catch (e) {}
+
+  /* ---------- 캘린더 파일(.ics) 저장 ---------- */
+  document.getElementById('calIcs').addEventListener('click', function(){
+    var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//wedding//KO','BEGIN:VEVENT',
+      'UID:wedding-20270307@sj-wedding','DTSTAMP:20261217T000000Z',
+      'DTSTART;TZID=Asia/Seoul:20270307T112000','DTEND;TZID=Asia/Seoul:20270307T123000',
+      'SUMMARY:수현 ♡ 지현 결혼식','LOCATION:웨딩스퀘어 강변 4층 그레이스홀 (서울 광진구 광나루로56길 85)',
+      'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    a.download = 'wedding.ics';
+    document.body.appendChild(a); a.click(); a.remove();
   });
 
   /* ---------- 방명록 사진 첨부 (Supabase Storage, 비공개 버킷) ---------- */
