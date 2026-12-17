@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,6 +71,17 @@
     background:var(--parchment);
     min-height:100vh;
   }
+
+  /* ============ 글씨 크게 보기 ============ */
+  .fs-toggle{
+    position:fixed;top:12px;right:12px;z-index:90;
+    height:34px;padding:0 12px;border:0;border-radius:17px;
+    background:rgba(255,253,251,.88);color:var(--ink);font:inherit;font-size:13px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;
+  }
+  .fs-toggle[aria-pressed="true"]{background:var(--ink);color:var(--white);}
+  html.large .wrap{zoom:1.15;}
+  html.large .hero{height:calc(var(--vh, 1vh) * 100 / 1.15);}
 
   /* ============ 꽃잎 효과 캔버스 ============ */
   #petalCanvas{
@@ -150,19 +161,23 @@
     line-height:1.35;
   }
   .hero-names{
-    font-family:'Cormorant Garamond',serif;
-    font-style:italic;
-    font-weight:500;
-    font-size:24px;
-    letter-spacing:.8px;
+    font-family:'Noto Serif KR',serif;
+    font-weight:600;
+    font-size:21px;
+    letter-spacing:1px;
     color:rgba(255,253,249,.96);
     margin-bottom:12px;
     text-shadow:0 2px 10px rgba(0,0,0,.35);
   }
   .hero-date{
-    font-size:13px;
-    letter-spacing:1.5px;
-    color:rgba(255,253,249,.82);
+    font-size:15px;
+    letter-spacing:.3px;
+    color:rgba(255,253,249,.92);
+    margin-bottom:4px;
+  }
+  .hero-venue{
+    font-size:14px;
+    color:rgba(255,253,249,.85);
   }
   .scroll-cue{
     position:absolute;
@@ -201,6 +216,13 @@
     letter-spacing:0;
   }
   .intro-quote b{color:var(--ink);font-weight:600;}
+  .intro-family{
+    margin:34px 0 0;padding-top:26px;border-top:1px solid var(--line);
+    display:flex;flex-direction:column;gap:8px;
+    font-size:15px;color:var(--ink);
+  }
+  .intro-family em{font-style:normal;color:var(--ink-soft);margin:0 5px 0 2px;font-size:13.5px;}
+  .intro-family b{font-weight:700;}
 
   /* ============ 섹션 공통 타이틀 ============ */
   .section-eyebrow{
@@ -280,6 +302,8 @@
     z-index:2;
   }
   .cal-heart svg{width:100%;height:100%;}
+  .cal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
+  .cal-actions .mini-btn{flex-direction:row;padding:13px 6px;font-size:12.5px;}
   .cal-caption{
     margin-top:16px;
     font-size:14px;
@@ -533,6 +557,13 @@
   /* 지도 SDK가 컨테이너의 position을 바꿔도 높이가 0이 되지 않도록 !important + 명시적 크기 지정 */
   .naver-map{position:absolute!important;top:0;left:0;right:0;bottom:0;width:100%!important;height:100%!important;min-height:200px;z-index:3;border-radius:6px 6px 0 0;overflow:hidden;}
   .naver-map[hidden]{display:none;}
+  .naver-map.locked, .naver-map.locked *{touch-action:pan-y !important;}
+  .map-lock-btn{
+    position:absolute;left:10px;bottom:10px;z-index:5;height:34px;padding:0 14px;
+    border:0;border-radius:17px;background:rgba(255,253,251,.94);color:var(--ink);
+    font:inherit;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;
+  }
+  .map-lock-btn.on{background:var(--ink);color:var(--white);}
   .map-pin{
     position:absolute;
     left:50%;top:50%;
@@ -622,6 +653,11 @@
     cursor:pointer;
   }
   .venue-address + .copy-address-link{display:block;width:fit-content;}
+  .venue-call{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .venue-call a{
+    display:flex;align-items:center;justify-content:center;height:48px;border-radius:8px;
+    background:var(--ink);color:var(--white);font-size:15px;font-weight:700;
+  }
   .venue-note{
     text-align:center;
     font-size:12.5px;
@@ -1202,6 +1238,7 @@
 </head>
 <body>
 <canvas id="petalCanvas" aria-hidden="true"></canvas>
+<button class="fs-toggle" id="fsToggle" type="button" aria-pressed="false">가 글씨 크게</button>
 <div class="wrap">
 
   <!-- ============ 1. 히어로 ============ -->
@@ -1211,8 +1248,9 @@
     <div class="hero-content">
       <p class="hero-eyebrow">WE ARE GETTING MARRIED</p>
       <h1 class="hero-title serif">결혼합니다</h1>
-      <p class="hero-names script">Suhyeon &amp; Jihyun</p>
-      <p class="hero-date">2027. 03. 07. SUN · AM 11:20</p>
+      <p class="hero-names serif">안수현 · 윤지현</p>
+      <p class="hero-date">2027년 3월 7일 일요일 오전 11시 20분</p>
+      <p class="hero-venue">웨딩스퀘어 강변 4층 그레이스홀</p>
     </div>
     <div class="scroll-cue"></div>
   </section>
@@ -1226,6 +1264,10 @@
       나머지 길을 걸어가려 합니다.<br><br>
       귀한 걸음 하시어 축복해 주시면<br>
       더없이 큰 기쁨으로 간직하겠습니다.
+    </p>
+    <p class="intro-family">
+      <span>안기원 · 정영자<em>의 아들</em> <b>수현</b></span>
+      <span>윤희대 · 이윤정<em>의 딸</em> <b>지현</b></span>
     </p>
   </section>
 
@@ -1257,6 +1299,10 @@
       </div>
     </div>
     <p class="cal-caption serif">2027년 3월 7일 일요일<br>두 사람이 하나 되는 날입니다</p>
+    <div class="cal-actions">
+      <a class="mini-btn" id="calGoogle" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%EC%88%98%ED%98%84%20%E2%99%A1%20%EC%A7%80%ED%98%84%20%EA%B2%B0%ED%98%BC%EC%8B%9D&amp;dates=20270307T112000/20270307T123000&amp;ctz=Asia/Seoul&amp;location=%EC%9B%A8%EB%94%A9%EC%8A%A4%ED%80%98%EC%96%B4%20%EA%B0%95%EB%B3%80%20(%EC%84%9C%EC%9A%B8%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EA%B4%91%EB%82%98%EB%A3%A8%EB%A1%9C56%EA%B8%B8%2085)">구글 캘린더에 저장</a>
+      <button class="mini-btn" id="calIcs" type="button">아이폰·기타 캘린더 저장</button>
+    </div>
   </section>
 
   <div class="divider reveal">
@@ -1336,6 +1382,7 @@
       <div class="map-img-wrap">
         <!-- 움직이는 지도(Dynamic Map)가 뜨는 자리. 불러오지 못하면 아래 정적 이미지가 대신 보입니다. -->
         <div id="naverMap" class="naver-map" hidden></div>
+        <button class="map-lock-btn" id="mapLockBtn" type="button" hidden>지도 움직이기</button>
         <!-- 네이버 클라우드플랫폼 Static Map API (Client ID 기반 Referer 인증).
              좌표는 강변테크노마트(웨딩스퀘어 강변) 위치이며 순서는 경도,위도 입니다.
              ⚠️ 이 지도가 실제로 뜨려면 NCP 콘솔 > Maps > Application에서
@@ -1355,7 +1402,7 @@
           <span class="map-pin-label">웨딩스퀘어 강변</span>
         </div>
       </div>
-      <div class="map-caption">지도를 움직여 위치를 확인하시고<br>아래 버튼으로 길찾기 앱을 열어보세요</div>
+      <div class="map-caption">‘지도 움직이기’를 누르면 옮길 수 있어요<br>아래 버튼으로 길찾기 앱도 열어보세요</div>
     </div>
 
     <div class="venue-actions-mini">
@@ -1403,7 +1450,11 @@
       </div>
     </div>
 
-    <p class="venue-note">길이 헷갈리시면<br>아래 ‘축하 마음 전하기’에서 편하게 연락 주세요.</p>
+    <p class="venue-note">길이 헷갈리시면 편하게 전화 주세요</p>
+    <div class="venue-call">
+      <a href="tel:01012345678">신랑에게 전화</a>
+      <a href="tel:01087654321">신부에게 전화</a>
+    </div>
   </section>
 
   <div class="divider reveal">
@@ -1419,13 +1470,13 @@
       <div class="heart-block">
         <p class="heart-main serif">신랑 안수현</p>
         <p class="heart-parents">신랑의 부모님</p>
-        <p class="heart-names"><span>아버지 안기원</span><span>어머님 정영자</span></p>
+        <p class="heart-names"><span>아버지 안기원</span><span>어머니 정영자</span></p>
       </div>
       <div class="heart-line"></div>
       <div class="heart-block">
         <p class="heart-main serif">신부 윤지현</p>
         <p class="heart-parents">신부의 부모님</p>
-        <p class="heart-names"><span>아버지 윤희대</span><span>어머님 이윤정</span></p>
+        <p class="heart-names"><span>아버지 윤희대</span><span>어머니 이윤정</span></p>
       </div>
     </div>
 
@@ -1533,8 +1584,9 @@
   <!-- ============ 푸터 ============ -->
   <footer class="footer reveal">
     <p class="footer-line">
-      바쁘신 중에도 참석이 어려우신 분들을 위해<br>
-      마음만으로도 축하해 주시면 감사하겠습니다.
+      바쁘신 중에도 귀한 걸음 해주시거나<br>
+      멀리서 따뜻한 마음으로 축복해 주시는<br>
+      모든 분들께 깊이 감사드립니다.
     </p>
     <p class="footer-mark">Suhyeon &amp; Jihyun, 2027</p>
   </footer>
@@ -1591,6 +1643,19 @@
         <div class="rsvp-radio-group">
           <label class="rsvp-radio"><input type="radio" name="rsvpAttend" value="참석" checked><span>참석합니다</span></label>
           <label class="rsvp-radio"><input type="radio" name="rsvpAttend" value="불참"><span>참석이 어려워요</span></label>
+        </div>
+
+        <label class="rsvp-label">신랑측 / 신부측 *</label>
+        <div class="rsvp-radio-group">
+          <label class="rsvp-radio"><input type="radio" name="rsvpSide" value="신랑측" checked><span>신랑측</span></label>
+          <label class="rsvp-radio"><input type="radio" name="rsvpSide" value="신부측"><span>신부측</span></label>
+        </div>
+
+        <label class="rsvp-label">식사 여부 *</label>
+        <div class="rsvp-radio-group">
+          <label class="rsvp-radio"><input type="radio" name="rsvpMeal" value="식사 함" checked><span>식사 함</span></label>
+          <label class="rsvp-radio"><input type="radio" name="rsvpMeal" value="식사 안 함"><span>식사 안 함</span></label>
+          <label class="rsvp-radio"><input type="radio" name="rsvpMeal" value="미정"><span>미정</span></label>
         </div>
 
         <label class="rsvp-label" for="rsvpCount">참석 인원</label>
@@ -1669,8 +1734,22 @@
       var pos = new naver.maps.LatLng(VENUE_LAT, VENUE_LNG);
       map = new naver.maps.Map(box, {
         center: pos, zoom: 17,
+        draggable: false, pinchZoom: false, scrollWheel: false, keyboardShortcuts: false,
+        disableDoubleTapZoom: true, disableDoubleClickZoom: true, disableTwoFingerTapZoom: true,
         zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT },
         scaleControl: true, mapDataControl: false, logoControl: true
+      });
+      // 기본은 '고정' 상태: 손가락으로 페이지를 내릴 때 지도에 갇히지 않도록 함
+      var lockBtn = document.getElementById('mapLockBtn');
+      var unlocked = false;
+      box.classList.add('locked');
+      lockBtn.hidden = false;
+      lockBtn.addEventListener('click', function(){
+        unlocked = !unlocked;
+        map.setOptions({ draggable: unlocked, pinchZoom: unlocked, scrollWheel: unlocked });
+        box.classList.toggle('locked', !unlocked);
+        lockBtn.textContent = unlocked ? '지도 고정하기' : '지도 움직이기';
+        lockBtn.classList.toggle('on', unlocked);
       });
       mapLog('지도 생성 완료 (크기 ' + box.offsetWidth + 'x' + box.offsetHeight + ')');
       setTimeout(function(){ try { map.refresh ? map.refresh(true) : naver.maps.Event.trigger(map, 'resize'); } catch (e) {} mapLog('0.5초 후 크기 ' + box.offsetWidth + 'x' + box.offsetHeight); }, 500);
@@ -2214,6 +2293,10 @@
     data.append(RSVP_CONFIG.entry.attend, rsvpForm.querySelector('input[name="rsvpAttend"]:checked').value);
     data.append(RSVP_CONFIG.entry.count, document.getElementById('rsvpCount').value);
     data.append(RSVP_CONFIG.entry.phone, document.getElementById('rsvpPhone').value);
+    // 구글 폼에 새 질문을 만들 필요 없이, 기존 '메시지' 칸에 구분·식사 여부를 함께 보냅니다.
+    data.append(RSVP_CONFIG.entry.message,
+      '구분: ' + rsvpForm.querySelector('input[name="rsvpSide"]:checked').value +
+      ' / 식사: ' + rsvpForm.querySelector('input[name="rsvpMeal"]:checked').value);
 
     // 구글 폼은 CORS 응답을 주지 않으므로 no-cors로 전송하고 성공으로 간주합니다.
     fetch(RSVP_CONFIG.formActionUrl, { method: 'POST', mode: 'no-cors', body: data })
@@ -2229,6 +2312,30 @@
     rsvpFormView.hidden = true;
     rsvpDoneView.hidden = false;
   }
+
+  /* ---------- 글씨 크게 보기 ---------- */
+  var fsBtn = document.getElementById('fsToggle');
+  function setLarge(on){
+    document.documentElement.classList.toggle('large', on);
+    fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    fsBtn.textContent = on ? '가 원래대로' : '가 글씨 크게';
+    try { localStorage.setItem('fsLarge', on ? '1' : '0'); } catch (e) {}
+  }
+  fsBtn.addEventListener('click', function(){ setLarge(!document.documentElement.classList.contains('large')); });
+  try { if (localStorage.getItem('fsLarge') === '1') setLarge(true); } catch (e) {}
+
+  /* ---------- 캘린더 파일(.ics) 저장 ---------- */
+  document.getElementById('calIcs').addEventListener('click', function(){
+    var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//wedding//KO','BEGIN:VEVENT',
+      'UID:wedding-20270307@sj-wedding','DTSTAMP:20261217T000000Z',
+      'DTSTART;TZID=Asia/Seoul:20270307T112000','DTEND;TZID=Asia/Seoul:20270307T123000',
+      'SUMMARY:수현 ♡ 지현 결혼식','LOCATION:웨딩스퀘어 강변 4층 그레이스홀 (서울 광진구 광나루로56길 85)',
+      'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    a.download = 'wedding.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
 
   /* ---------- 축하 연락하기 팝업 ---------- */
   var cgOverlay = document.getElementById('congratsOverlay');
