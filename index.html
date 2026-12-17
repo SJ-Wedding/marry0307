@@ -674,31 +674,40 @@
     background:var(--white);
   }
   .transit-row{
-    display:flex;
-    align-items:flex-start;
-    gap:12px;
-    padding:16px 14px;
+    padding:18px 16px 17px;
     border-top:1px solid var(--line);
   }
   .transit-row:first-child{border-top:none;}
+  .transit-head{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
   .transit-icon{
     flex-shrink:0;
-    width:38px;height:38px;
+    width:28px;height:28px;
     border-radius:50%;
     background:var(--parchment-deep);
     display:flex;align-items:center;justify-content:center;
   }
-  .transit-icon svg{width:21px;height:21px;color:var(--moss-deep);}
-  .transit-text-title{
-    font-size:15px;
-    font-weight:700;
-    margin:7px 0 6px;
-  }
+  .transit-icon svg{width:17px;height:17px;color:var(--moss-deep);}
+  .transit-text-title{font-size:15px;font-weight:700;margin:0;}
   .nw{white-space:nowrap;}
-  .transit-text-desc{
-    font-size:14px;
-    line-height:1.7;
-    color:var(--ink);
+  .transit-key{
+    font-size:16px;font-weight:700;line-height:1.6;color:#1f1f1f;
+  }
+  .transit-sub{
+    font-size:13.5px;line-height:1.65;color:#666;margin-top:3px;
+  }
+  .transit-list{list-style:none;padding:0;margin:0;}
+  .transit-list li{font-size:14px;line-height:1.65;color:#666;display:flex;gap:8px;}
+  .transit-list li+li{margin-top:5px;}
+  .transit-list .k{flex-shrink:0;color:var(--ink-soft);}
+  .transit-list b{color:#1f1f1f;font-weight:700;}
+  .line-badge{
+    display:inline-block;min-width:24px;height:24px;line-height:24px;padding:0 8px;
+    border-radius:12px;background:#1f9d55;color:#fff;font-size:13px;font-weight:700;
+    text-align:center;vertical-align:1px;margin-right:4px;
+  }
+  .chip{
+    display:inline-block;background:#faf0ee;color:#1f1f1f;font-weight:700;
+    padding:1px 8px;border-radius:5px;white-space:nowrap;
   }
 
   /* ============ 연락처 ============ */
@@ -1289,31 +1298,21 @@
 
     <div class="transit-guide">
       <div class="transit-row">
-        <div class="transit-icon">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="17.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="17.5" r="1.5" fill="currentColor"/><path d="M4 10h16" stroke="currentColor" stroke-width="1.8"/></svg>
-        </div>
-        <div>
-          <p class="transit-text-title">지하철로 오시는 길</p>
-          <p class="transit-text-desc">2호선 강변역 하차 → 1번 또는 2번 출구로 나오면 테크노마트 건물과 바로 연결됩니다.</p>
-        </div>
+        <div class="transit-head"><div class="transit-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="14" rx="3.5" stroke="currentColor" stroke-width="1.8"/><rect x="8" y="6.5" width="8" height="4.5" rx="1" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="14.2" r="1" fill="currentColor"/><circle cx="15" cy="14.2" r="1" fill="currentColor"/><path d="M8 21l2-3.5M16 21l-2-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><p class="transit-text-title">지하철</p></div>
+        <p class="transit-key"><span class="line-badge">2호선</span> 강변역 1번 · 2번 출구</p>
+        <p class="transit-sub">출구에서 테크노마트 건물로 바로 연결됩니다.</p>
       </div>
       <div class="transit-row">
-        <div class="transit-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 16V9.5a2 2 0 0 1 1.5-1.9L7 7h10l1.5.6A2 2 0 0 1 20 9.5V16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="3" y="16" width="18" height="3" rx="1" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="12" r="1" fill="currentColor"/><circle cx="16.5" cy="12" r="1" fill="currentColor"/></svg>
-        </div>
-        <div>
-          <p class="transit-text-title">자가용으로 오시는 길</p>
-          <p class="transit-text-desc">내비게이션에 <span class="nw">"웨딩스퀘어 강변"</span> 또는 <span class="nw">"강변테크노마트"</span>를 검색해 주세요. 건물 내 주차장을 이용하실 수 있으며, 2시간 무료입니다.</p>
-        </div>
+        <div class="transit-head"><div class="transit-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 15v-3l2-4.5A2 2 0 0 1 6.8 6.3h10.4a2 2 0 0 1 1.8 1.2L21 12v3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 15h18v2.5H3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.5 11.5h13" stroke="currentColor" stroke-width="1.6"/><circle cx="7.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19.5" r="1.4" fill="currentColor"/></svg></div><p class="transit-text-title">자가용 및 주차</p></div>
+        <ul class="transit-list">
+          <li><span class="k">내비게이션</span><span><b class="nw">웨딩스퀘어 강변</b> 또는 <b class="nw">강변테크노마트</b> 검색</span></li>
+          <li><span class="k">주차 안내</span><span>건물 내 주차장 이용 <span class="chip">2시간 무료</span></span></li>
+        </ul>
       </div>
       <div class="transit-row">
-        <div class="transit-icon">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c-4 0-6 2.5-6 6.5C6 14 9 18 12 21c3-3 6-7 6-11.5C18 5.5 16 3 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.3" stroke="currentColor" stroke-width="1.8"/></svg>
-        </div>
-        <div>
-          <p class="transit-text-title">건물 안에서</p>
-          <p class="transit-text-desc">테크노마트 4층 <span class="nw">"웨딩스퀘어 그레이스홀"</span>로 오시면 됩니다. 1층 안내데스크에서도 위치를 안내받으실 수 있어요.</p>
-        </div>
+        <div class="transit-head"><div class="transit-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3c-4 0-6 2.5-6 6.5C6 14 9 18 12 21c3-3 6-7 6-11.5C18 5.5 16 3 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.3" stroke="currentColor" stroke-width="1.8"/></svg></div><p class="transit-text-title">예식장 위치</p></div>
+        <p class="transit-key">테크노마트 <span class="chip">4층 그레이스홀</span></p>
+        <p class="transit-sub">위치가 헷갈리시면 1층 안내데스크에서도<br>안내받으실 수 있어요.</p>
       </div>
     </div>
 
