@@ -1084,6 +1084,13 @@
     color:var(--moss-deep);
   }
 
+  .rsvp-detail{border:0;margin:0;padding:0;min-width:0;transition:opacity .25s;}
+  .rsvp-detail:disabled{opacity:.38;pointer-events:none;}
+  .rsvp-detail:disabled .rsvp-radio,.rsvp-detail:disabled .rsvp-input{background:#f1efec;}
+  .rsvp-detail .rsvp-label:first-of-type{margin-top:16px;}
+  .rsvp-note{font-size:12.5px;line-height:1.6;color:var(--ink-soft);margin:-6px 0 16px;}
+  .rsvp-note.edit{color:var(--moss-deep);background:rgba(92,110,81,.08);border-radius:6px;padding:9px 11px;}
+  .rsvp-ghost{width:100%;margin-top:10px;padding:13px;border:1px solid var(--line);border-radius:6px;background:var(--white);color:var(--ink);font-size:14px;font-family:inherit;cursor:pointer;}
   .rsvp-submit{
     width:100%;
     margin-top:24px;
@@ -1442,6 +1449,8 @@
       <p class="rsvp-eyebrow">참석 여부</p>
       <h3 class="rsvp-title serif" id="rsvpTitle">참석 여부를 알려주세요</h3>
       <p class="rsvp-desc">전달주신 내용은 신랑·신부에게 바로 전달됩니다.</p>
+      <p class="rsvp-note">가족·동행분은 대표 1분이 참석 인원에 포함해서<br>한 번만 작성해 주세요.</p>
+      <p class="rsvp-note edit" id="rsvpEditNote" hidden>수정하신 내용으로 다시 제출해 주세요.<br>다시 제출하시면 마지막 응답으로 확인합니다.</p>
 
       <form id="rsvpForm">
         <label class="rsvp-label" for="rsvpName">성함 *</label>
@@ -1453,6 +1462,7 @@
           <label class="rsvp-radio"><input type="radio" name="rsvpAttend" value="불참"><span>참석이 어려워요</span></label>
         </div>
 
+        <fieldset class="rsvp-detail" id="rsvpDetail">
         <label class="rsvp-label">신랑측 / 신부측 *</label>
         <div class="rsvp-radio-group">
           <label class="rsvp-radio"><input type="radio" name="rsvpSide" value="신랑측" checked><span>신랑측</span></label>
@@ -1477,6 +1487,8 @@
         <label class="rsvp-label" for="rsvpPhone">연락처 (선택)</label>
         <input class="rsvp-input" id="rsvpPhone" name="rsvpPhone" type="tel" placeholder="010-0000-0000">
 
+        </fieldset>
+
         <button class="rsvp-submit" type="submit">전달하기</button>
       </form>
     </div>
@@ -1487,6 +1499,18 @@
       </div>
       <p class="rsvp-done-title serif">참석 여부를 이미 전해주셨어요</p>
       <p class="rsvp-done-desc">소중한 마음 잘 전달받았습니다.<br>감사합니다.</p>
+      <p class="rsvp-note">내용을 바꾸고 싶으시면 수정해서 다시 제출해 주세요.<br>마지막으로 전해주신 내용으로 확인합니다.</p>
+      <button class="rsvp-ghost" id="rsvpEditBtn" type="button">내용 수정하기</button>
+    </div>
+
+    <div id="rsvpDeclineView" class="rsvp-done" hidden>
+      <div class="rsvp-done-icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="#C97B8C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="rsvp-done-title serif">마음 감사합니다</p>
+      <p class="rsvp-done-desc">함께하지 못해 아쉽지만 전해주셔서 감사합니다.<br>방명록에 축하 메시지를 남겨주시면<br>큰 힘이 됩니다.</p>
+      <button class="rsvp-submit" id="rsvpGoGuest" type="button">방명록 남기러 가기</button>
+      <button class="rsvp-ghost" id="rsvpDeclineClose" type="button">닫기</button>
     </div>
 
     <div id="rsvpDoneView" class="rsvp-done" hidden>
@@ -1945,6 +1969,36 @@
   var rsvpDoneClose = document.getElementById('rsvpDoneClose');
 
   var rsvpAlreadyView = document.getElementById('rsvpAlreadyView');
+  var rsvpDeclineView = document.getElementById('rsvpDeclineView');
+  var rsvpDetail = document.getElementById('rsvpDetail');
+  var rsvpEditNote = document.getElementById('rsvpEditNote');
+  function syncRsvpDetail(){
+    var v = rsvpForm.querySelector('input[name="rsvpAttend"]:checked').value;
+    rsvpDetail.disabled = (v === '불참');
+  }
+  Array.prototype.forEach.call(rsvpForm.querySelectorAll('input[name="rsvpAttend"]'), function(r){
+    r.addEventListener('change', syncRsvpDetail);
+  });
+  document.getElementById('rsvpEditBtn').addEventListener('click', function(){
+    rsvpAlreadyView.hidden = true;
+    rsvpFormView.hidden = false;
+    rsvpEditNote.hidden = false;
+  });
+  function resetRsvpViews(){
+    rsvpFormView.hidden = false;
+    rsvpDoneView.hidden = true;
+    rsvpDeclineView.hidden = true;
+    rsvpAlreadyView.hidden = true;
+    rsvpEditNote.hidden = true;
+    rsvpForm.reset();
+    syncRsvpDetail();
+  }
+  document.getElementById('rsvpDeclineClose').addEventListener('click', function(){ closeRsvp(); resetRsvpViews(); });
+  document.getElementById('rsvpGoGuest').addEventListener('click', function(){
+    closeRsvp(); resetRsvpViews();
+    var g = document.getElementById('secGuest');
+    if (g) g.scrollIntoView({behavior:'smooth', block:'start'});
+  });
   function rsvpWasSent(){ try { return localStorage.getItem('rsvpSent') === '1'; } catch (e) { return false; } }
   function openRsvp(){
     if (rsvpWasSent()) {
@@ -1966,9 +2020,7 @@
   });
   rsvpDoneClose.addEventListener('click', function(){
     closeRsvp();
-    rsvpFormView.hidden = false;
-    rsvpDoneView.hidden = true;
-    rsvpForm.reset();
+    resetRsvpViews();
   });
 
   rsvpForm.addEventListener('submit', function(e){
@@ -1983,6 +2035,7 @@
     submitBtn.disabled = true;
     submitBtn.textContent = '전달 중...';
 
+    var declined = rsvpForm.querySelector('input[name="rsvpAttend"]:checked').value === '불참';
     var data = new FormData();
     data.append(RSVP_CONFIG.entry.name, document.getElementById('rsvpName').value);
     data.append(RSVP_CONFIG.entry.attend, rsvpForm.querySelector('input[name="rsvpAttend"]:checked').value);
@@ -1990,8 +2043,9 @@
     data.append(RSVP_CONFIG.entry.phone, document.getElementById('rsvpPhone').value);
     // 구글 폼에 새 질문을 만들 필요 없이, 기존 '메시지' 칸에 구분·식사 여부를 함께 보냅니다.
     data.append(RSVP_CONFIG.entry.message,
+      (declined ? '구분: - / 식사: -' :
       '구분: ' + rsvpForm.querySelector('input[name="rsvpSide"]:checked').value +
-      ' / 식사: ' + rsvpForm.querySelector('input[name="rsvpMeal"]:checked').value);
+      ' / 식사: ' + rsvpForm.querySelector('input[name="rsvpMeal"]:checked').value));
 
     // 구글 폼은 CORS 응답을 주지 않으므로 no-cors로 전송하고 성공으로 간주합니다.
     fetch(RSVP_CONFIG.formActionUrl, { method: 'POST', mode: 'no-cors', body: data })
@@ -2006,7 +2060,9 @@
   function rsvpSubmitDone(){
     try { localStorage.setItem('rsvpSent', '1'); } catch (e) {}
     rsvpFormView.hidden = true;
-    rsvpDoneView.hidden = false;
+    var declined = rsvpForm.querySelector('input[name="rsvpAttend"]:checked').value === '불참';
+    rsvpDoneView.hidden = declined;
+    rsvpDeclineView.hidden = !declined;
   }
 
   /* ---------- 상단 바로가기 ---------- */
