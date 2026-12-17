@@ -1632,13 +1632,8 @@
     }
     // 마커가 실패해도 지도는 그대로 보이도록 따로 처리
     try {
-      new naver.maps.Marker({
-        map: map, position: map.getCenter(),
-        icon: {
-          content: '<div class="nmap-marker"><svg viewBox="0 0 34 34" fill="none"><path d="M17 33c0-9-14-13.2-14-22A14 14 0 0 1 31 11c0 8.8-14 13-14 22z" fill="#C97B8C"/><circle cx="17" cy="11.5" r="4.5" fill="#FFFDF9"/></svg><span>웨딩스퀘어 강변</span></div>',
-          anchor: new naver.maps.Point(0, 0)
-        }
-      });
+      // 아이콘을 지정하지 않으면 네이버 지도 기본 핀이 표시됩니다
+      new naver.maps.Marker({ map: map, position: map.getCenter() });
     } catch (err) { mapLog('마커 오류: ' + err, true); }
   }
   // 인증 실패(등록되지 않은 주소 등) 시 지도 영역을 숨기고 정적 이미지로 되돌림
