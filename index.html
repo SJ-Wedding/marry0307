@@ -499,10 +499,7 @@
     background:#F7E3DF;
     padding:0;
     font:inherit;
-    cursor:pointer;
     text-align:left;
-    -webkit-appearance:none;
-    appearance:none;
   }
   .map-img-wrap{
     position:relative;
@@ -527,6 +524,14 @@
       linear-gradient(90deg, #E9C3BC 1px, transparent 1px) 0 0/25% 100%;
     background-color:#F7E3DF;
     z-index:0;
+  }
+  .naver-map{position:absolute;inset:0;z-index:3;border-radius:6px 6px 0 0;overflow:hidden;}
+  .naver-map[hidden]{display:none;}
+  .nmap-marker{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 6px rgba(0,0,0,.28));}
+  .nmap-marker svg{width:40px;height:40px;display:block;}
+  .nmap-marker span{
+    margin-top:2px;white-space:nowrap;font-size:13px;font-weight:700;color:#4A2C33;
+    text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;
   }
   .map-pin{
     position:absolute;
@@ -1239,8 +1244,10 @@
     <p class="section-eyebrow">Location</p>
     <h2 class="section-title">오시는 길</h2>
 
-    <button class="map-frame" id="mapFrameBtn" type="button" aria-label="네이버지도 앱에서 웨딩스퀘어 강변 크게 보기">
+    <div class="map-frame" id="mapFrame">
       <div class="map-img-wrap">
+        <!-- 움직이는 지도(Dynamic Map)가 뜨는 자리. 불러오지 못하면 아래 정적 이미지가 대신 보입니다. -->
+        <div id="naverMap" class="naver-map" hidden></div>
         <!-- 네이버 클라우드플랫폼 Static Map API (Client ID 기반 Referer 인증).
              좌표는 강변테크노마트(웨딩스퀘어 강변) 위치이며 순서는 경도,위도 입니다.
              ⚠️ 이 지도가 실제로 뜨려면 NCP 콘솔 > Maps > Application에서
@@ -1260,8 +1267,8 @@
           <span class="map-pin-label">웨딩스퀘어 강변</span>
         </div>
       </div>
-      <div class="map-caption">지도를 누르면 네이버지도 앱으로 바로 이동해요</div>
-    </button>
+      <div class="map-caption">지도를 움직여 위치를 확인하고, 아래 버튼으로 길찾기 앱을 열어보세요</div>
+    </div>
 
     <div class="venue-actions-mini">
       <button class="mini-btn" id="naverBtn" type="button">
@@ -1569,6 +1576,7 @@
      방명록이 실제로 저장/공유됩니다. 설정 방법은 채팅 안내를 참고하세요.
      이 값들(project URL, anon key)은 공개되어도 되는 값입니다(비밀키 아님) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script id="naverMapsSdk" src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=d2v451rmkj" async defer></script>
 
 <!-- ============ 카카오톡 공유하기용 SDK ============
      ⚠️ 아래 JS 코드의 KAKAO_JS_KEY를 본인의 카카오 개발자 앱 JavaScript 키로
@@ -1586,6 +1594,39 @@
   setVH();
   window.addEventListener('resize', setVH);
   window.addEventListener('orientationchange', setVH);
+
+  /* ---------- 네이버 지도 (Dynamic Map: 이동/확대 가능) ---------- */
+  // 불러오기 실패·인증 실패 시에는 아래 정적 이미지가 그대로 보입니다.
+  var VENUE_LAT = 37.5363, VENUE_LNG = 127.0961;
+  function showNaverMap(){
+    var box = document.getElementById('naverMap');
+    if (!box || !window.naver || !naver.maps) return;
+    try {
+      box.hidden = false;
+      var pos = new naver.maps.LatLng(VENUE_LAT, VENUE_LNG);
+      var map = new naver.maps.Map(box, {
+        center: pos, zoom: 17,
+        zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT },
+        scaleControl: true, mapDataControl: false, logoControl: true
+      });
+      new naver.maps.Marker({
+        map: map, position: pos,
+        icon: {
+          content: '<div class="nmap-marker"><svg viewBox="0 0 34 34" fill="none"><path d="M17 33c0-9-14-13.2-14-22A14 14 0 0 1 31 11c0 8.8-14 13-14 22z" fill="#C97B8C"/><circle cx="17" cy="11.5" r="4.5" fill="#FFFDF9"/></svg><span>웨딩스퀘어 강변</span></div>',
+          anchor: new naver.maps.Point(0, 0)
+        }
+      });
+    } catch (err) { box.hidden = true; }
+  }
+  // 인증 실패(등록되지 않은 주소 등) 시 지도 영역을 숨기고 정적 이미지로 되돌림
+  window.navermap_authFailure = function(){
+    var box = document.getElementById('naverMap'); if (box) box.hidden = true;
+  };
+  (function(){
+    var sdk = document.getElementById('naverMapsSdk');
+    if (window.naver && naver.maps) { showNaverMap(); }
+    else if (sdk) { sdk.addEventListener('load', showNaverMap); }
+  })();
 
   /* ---------- 지도 이미지 로드 실패 시 무료 대체 지도로 자동 전환 ---------- */
   var mapImg = document.getElementById('mapImg');
@@ -1910,9 +1951,7 @@
       encodeURIComponent('웨딩스퀘어 강변') + '&appname=wedding-invitation';
     openAppWithFallback(scheme, 'https://naver.me/FdCx2LFq');
   }
-  var mapFrameBtn = document.getElementById('mapFrameBtn');
   var naverBtn = document.getElementById('naverBtn');
-  if (mapFrameBtn) mapFrameBtn.addEventListener('click', goToNaverMap);
   if (naverBtn) naverBtn.addEventListener('click', goToNaverMap);
 
   /* ---------- 티맵 앱 실행 (설치 안 되어 있으면 스토어로 이동) ---------- */
