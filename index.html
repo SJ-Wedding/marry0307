@@ -535,6 +535,12 @@
     pointer-events:none;
   }
   .map-pin svg{width:44px;height:44px;display:block;overflow:visible;}
+  .map-pin-label{
+    position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    margin-top:4px;white-space:nowrap;
+    font-size:13px;font-weight:700;color:var(--ink);
+    text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;
+  }
   .map-pin::after{
     content:'';
     width:7px;height:7px;
@@ -1239,8 +1245,8 @@
              'Web 서비스 URL'로 반드시 등록해야 합니다. (Referer 인증)
              혹시 지도가 안 뜨더라도 JS가 자동으로 무료 대체 지도로 바꿔줍니다. -->
         <img class="map-img" id="mapImg"
-             src="https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=800&amp;h=600&amp;center=127.0946,37.5356&amp;level=17&amp;X-NCP-APIGW-API-KEY-ID=d2v451rmkj"
-             data-fallback="https://staticmap.openstreetmap.de/staticmap.php?center=37.5356,127.0946&amp;zoom=17&amp;size=640x480&amp;maptype=mapnik"
+             src="https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=800&amp;h=600&amp;center=127.0961,37.5363&amp;level=17&amp;X-NCP-APIGW-API-KEY-ID=d2v451rmkj"
+             data-fallback="https://staticmap.openstreetmap.de/staticmap.php?center=37.5363,127.0961&amp;zoom=17&amp;size=640x480&amp;maptype=mapnik"
              alt="웨딩스퀘어 강변(강변테크노마트) 위치 지도"
              loading="lazy">
         <div class="map-pin">
@@ -1248,6 +1254,7 @@
             <path d="M17 33c0-9-14-13.2-14-22A14 14 0 0 1 31 11c0 8.8-14 13-14 22z" fill="#C97B8C"/>
             <circle cx="17" cy="11.5" r="4.5" fill="#FFFDF9"/>
           </svg>
+          <span class="map-pin-label">웨딩스퀘어 강변</span>
         </div>
       </div>
       <div class="map-caption">지도를 누르면 네이버지도 앱으로 바로 이동해요</div>
@@ -1896,7 +1903,7 @@
 
   /* ---------- 네이버지도 앱으로 바로 이동 (설치 안 되어 있으면 웹으로 대체) ---------- */
   function goToNaverMap(){
-    var scheme = 'nmap://place?lat=37.5356&lng=127.0946&name=' +
+    var scheme = 'nmap://place?lat=37.5363&lng=127.0961&name=' +
       encodeURIComponent('웨딩스퀘어 강변') + '&appname=wedding-invitation';
     openAppWithFallback(scheme, 'https://naver.me/FdCx2LFq');
   }
@@ -1911,7 +1918,7 @@
     tmapBtn.addEventListener('click', function(){
       var isIOS = /iP(hone|od|ad)/.test(navigator.userAgent);
       var isAndroid = /Android/.test(navigator.userAgent);
-      var scheme = 'tmap://route?goalx=127.0946&goaly=37.5356&goalname=' + encodeURIComponent('웨딩스퀘어 강변');
+      var scheme = 'tmap://route?goalx=127.0961&goaly=37.5363&goalname=' + encodeURIComponent('웨딩스퀘어 강변');
       var storeUrl = isIOS
         ? 'https://apps.apple.com/kr/app/tmap/id431589174'
         : (isAndroid ? 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku' : null);
