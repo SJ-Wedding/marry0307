@@ -525,7 +525,8 @@
     background-color:#F7E3DF;
     z-index:0;
   }
-  .naver-map{position:absolute;inset:0;z-index:3;border-radius:6px 6px 0 0;overflow:hidden;}
+  /* 지도 SDK가 컨테이너의 position을 바꿔도 높이가 0이 되지 않도록 !important + 명시적 크기 지정 */
+  .naver-map{position:absolute!important;top:0;left:0;right:0;bottom:0;width:100%!important;height:100%!important;min-height:200px;z-index:3;border-radius:6px 6px 0 0;overflow:hidden;}
   .naver-map[hidden]{display:none;}
   .nmap-marker{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 6px rgba(0,0,0,.28));}
   .nmap-marker svg{width:40px;height:40px;display:block;}
@@ -1625,6 +1626,7 @@
         scaleControl: true, mapDataControl: false, logoControl: true
       });
       mapLog('지도 생성 완료 (크기 ' + box.offsetWidth + 'x' + box.offsetHeight + ')');
+      setTimeout(function(){ try { map.refresh ? map.refresh(true) : naver.maps.Event.trigger(map, 'resize'); } catch (e) {} mapLog('0.5초 후 크기 ' + box.offsetWidth + 'x' + box.offsetHeight); }, 500);
     } catch (err) {
       box.hidden = true; mapLog('지도 생성 오류: ' + err, true); return;
     }
