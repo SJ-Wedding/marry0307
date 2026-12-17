@@ -42,6 +42,11 @@
   }
 
   *{box-sizing:border-box;}
+  /* 한글을 글자 중간이 아닌 어절(띄어쓰기) 단위로 줄바꿈 */
+  html{-webkit-text-size-adjust:100%;}
+  body, button, input, textarea{word-break:keep-all;overflow-wrap:break-word;line-break:strict;}
+  p, h1, h2, h3{text-wrap:pretty;}
+  .intro-quote, .cal-caption, .venue-note, .map-caption, .footer-line, .section-title, .pu-desc, .rsvp-desc{text-wrap:balance;}
   [hidden]{display:none !important;}
   html,body{margin:0;padding:0;}
   body{
@@ -190,10 +195,10 @@
   }
   .intro-quote{
     font-family:'Noto Serif KR',serif;
-    font-size:17px;
-    line-height:2.05;
+    font-size:15.5px;
+    line-height:2;
     color:var(--ink-soft);
-    letter-spacing:.2px;
+    letter-spacing:0;
   }
   .intro-quote b{color:var(--ink);font-weight:600;}
 
@@ -569,12 +574,15 @@
     font-weight:700;
     margin-bottom:10px;
   }
+  .venue-head{margin-bottom:20px;}
+  .venue-head .venue-name{margin-bottom:8px;}
+  .venue-address-row{display:flex;align-items:center;justify-content:center;gap:10px;}
   .venue-address{
-    text-align:center;
-    font-size:15.5px;
+    text-align:left;
+    font-size:14.5px;
     color:var(--ink);
-    line-height:1.8;
-    margin-bottom:22px;
+    line-height:1.7;
+    margin:0;
   }
   .venue-actions-mini{
     display:grid;
@@ -633,27 +641,27 @@
   .transit-row{
     display:flex;
     align-items:flex-start;
-    gap:14px;
-    padding:18px 18px;
+    gap:12px;
+    padding:16px 14px;
     border-top:1px solid var(--line);
   }
   .transit-row:first-child{border-top:none;}
   .transit-icon{
     flex-shrink:0;
-    width:42px;height:42px;
+    width:38px;height:38px;
     border-radius:50%;
     background:var(--parchment-deep);
     display:flex;align-items:center;justify-content:center;
   }
   .transit-icon svg{width:21px;height:21px;color:var(--moss-deep);}
   .transit-text-title{
-    font-size:15.5px;
+    font-size:15px;
     font-weight:700;
-    margin-bottom:5px;
+    margin:7px 0 6px;
   }
   .transit-text-desc{
-    font-size:15px;
-    line-height:1.75;
+    font-size:14px;
+    line-height:1.7;
     color:var(--ink);
   }
 
@@ -715,6 +723,58 @@
     border-radius:6px;
   }
   .parent-col > .icon-btn{margin:0 auto;}
+
+  /* ============ 축하 연락하기 버튼 / 팝업 ============ */
+  .congrats-btn{
+    display:flex;align-items:center;justify-content:space-between;
+    width:100%;margin-top:6px;padding:0 20px;height:52px;
+    border:0;border-radius:8px;background:var(--gold);color:var(--white);
+    font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .congrats-btn svg{width:22px;height:22px;}
+  .congrats-btn:active{opacity:.85;}
+  .congrats-overlay{
+    position:fixed;inset:0;z-index:200;background:rgba(38,20,25,.55);
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .congrats-modal{
+    position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;
+    background:var(--parchment);border-radius:18px 18px 0 0;padding:44px 22px 28px;
+    animation:cgUp .28s ease;
+  }
+  @keyframes cgUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .congrats-close{
+    position:absolute;top:12px;right:14px;width:36px;height:36px;border:0;background:none;
+    color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .congrats-close svg{width:22px;height:22px;}
+  .congrats-title{text-align:center;font-size:21px;font-weight:600;margin:0 0 6px;}
+  .congrats-sub{text-align:center;font-size:13px;color:var(--ink-soft);margin:0 0 20px;}
+  .congrats-tabs{display:flex;margin-bottom:18px;}
+  .congrats-tab{
+    flex:1;padding:12px 0;border:0;border-bottom:2px solid var(--line);background:none;
+    font:inherit;font-size:14.5px;color:var(--ink-soft);cursor:pointer;
+  }
+  .congrats-tab.active{color:var(--ink);font-weight:700;border-bottom-color:var(--ink);}
+  .congrats-card{
+    background:var(--white);border-radius:12px;padding:18px 18px 16px;margin-bottom:12px;
+    box-shadow:0 2px 10px rgba(74,44,51,.07);
+  }
+  .congrats-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  .congrats-name{font-size:15px;font-weight:600;}
+  .congrats-role{font-size:13px;color:var(--ink-soft);}
+  .congrats-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .congrats-actions a{
+    display:flex;align-items:center;justify-content:center;height:42px;border-radius:7px;
+    font-size:14px;font-weight:600;color:var(--white);
+  }
+  .cg-sms{background:var(--gold);}
+  .cg-tel{background:var(--ink);}
+  .congrats-actions a:active{opacity:.85;}
+
+  /* ============ 갤러리: 마지막 → 첫 사진 부드럽게 교차(페이드) ============ */
+  .gallery-fade{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .9s ease;pointer-events:none;}
+  .gallery-fade img{width:100%;height:100%;object-fit:cover;}
 
   /* ============ 방명록 ============ */
   .guestbook{padding:0 30px;}
@@ -1138,7 +1198,8 @@
   <!-- ============ 2. 인트로 문구 ============ -->
   <section class="intro reveal">
     <p class="intro-quote">
-      함께 걸어온 시간이 어느새 <b>같은 방향</b>을 향한 걸음이 되었습니다.<br>
+      함께 걸어온 시간이 어느새<br>
+      <b>같은 방향</b>을 향한 걸음이 되었습니다.<br>
       저희 두 사람, 이제 <b>같은 이름</b>으로<br>
       나머지 길을 걸어가려 합니다.<br><br>
       귀한 걸음 하시어 축복해 주시면<br>
@@ -1173,7 +1234,7 @@
         <span class="cal-cell">28</span><span class="cal-cell">29</span><span class="cal-cell">30</span><span class="cal-cell">31</span><span class="cal-empty"></span><span class="cal-empty"></span><span class="cal-empty"></span>
       </div>
     </div>
-    <p class="cal-caption serif">2027년 3월 7일 일요일, 두 사람이 하나 되는 날입니다</p>
+    <p class="cal-caption serif">2027년 3월 7일 일요일<br>두 사람이 하나 되는 날입니다</p>
   </section>
 
   <div class="divider reveal">
@@ -1239,6 +1300,16 @@
     <p class="section-eyebrow">Location</p>
     <h2 class="section-title">오시는 길</h2>
 
+    <div class="venue-head">
+      <p class="venue-name serif">웨딩스퀘어 강변</p>
+      <div class="venue-address-row">
+        <p class="venue-address">서울특별시 광진구 광나루로56길 85<br>강변테크노마트 4층 그레이스홀</p>
+        <button class="icon-btn" id="copyAddressBtn" type="button" aria-label="주소 복사하기">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a1 1 0 0 1 1-1h10" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </div>
+
     <div class="map-frame" id="mapFrame">
       <div class="map-img-wrap">
         <!-- 움직이는 지도(Dynamic Map)가 뜨는 자리. 불러오지 못하면 아래 정적 이미지가 대신 보입니다. -->
@@ -1262,7 +1333,7 @@
           <span class="map-pin-label">웨딩스퀘어 강변</span>
         </div>
       </div>
-      <div class="map-caption">지도를 움직여 위치를 확인하고, 아래 버튼으로 길찾기 앱을 열어보세요</div>
+      <div class="map-caption">지도를 움직여 위치를 확인하시고<br>아래 버튼으로 길찾기 앱을 열어보세요</div>
     </div>
 
     <div class="venue-actions-mini">
@@ -1280,10 +1351,6 @@
       </button>
     </div>
 
-    <p class="venue-name serif">웨딩스퀘어 강변</p>
-    <p class="venue-address">서울특별시 광진구 광나루로56길 85<br>강변테크노마트 4층 그레이스홀</p>
-    <button class="copy-address-link" id="copyAddressBtn" type="button">주소 복사하기</button>
-
     <div class="transit-guide">
       <div class="transit-row">
         <div class="transit-icon">
@@ -1291,7 +1358,7 @@
         </div>
         <div>
           <p class="transit-text-title">지하철로 오시는 길</p>
-          <p class="transit-text-desc">2호선 강변역 하차 → 1번 또는 2번 출구로 나오면<br>테크노마트 건물과 바로 연결됩니다.</p>
+          <p class="transit-text-desc">2호선 강변역 하차 → 1번 또는 2번 출구로 나오면 테크노마트 건물과 바로 연결됩니다.</p>
         </div>
       </div>
       <div class="transit-row">
@@ -1300,7 +1367,7 @@
         </div>
         <div>
           <p class="transit-text-title">자가용으로 오시는 길</p>
-          <p class="transit-text-desc">내비게이션에 "웨딩스퀘어 강변" 또는<br>"강변테크노마트"를 검색해 주세요.<br>건물 내 주차장을 이용하실 수 있습니다.</p>
+          <p class="transit-text-desc">내비게이션에 "웨딩스퀘어 강변" 또는 "강변테크노마트"를 검색해 주세요. 건물 내 주차장을 이용하실 수 있습니다.</p>
         </div>
       </div>
       <div class="transit-row">
@@ -1309,12 +1376,12 @@
         </div>
         <div>
           <p class="transit-text-title">건물 안에서</p>
-          <p class="transit-text-desc">테크노마트 4층 "웨딩스퀘어 그레이스홀"로 오시면 됩니다.<br>1층 안내데스크에서도 위치를 안내받으실 수 있어요.</p>
+          <p class="transit-text-desc">테크노마트 4층 "웨딩스퀘어 그레이스홀"로 오시면 됩니다. 1층 안내데스크에서도 위치를 안내받으실 수 있어요.</p>
         </div>
       </div>
     </div>
 
-    <p class="venue-note">길이 헷갈리시면 아래 신랑측·신부측 연락처로 편하게 연락 주세요.</p>
+    <p class="venue-note">길이 헷갈리시면<br>아래 ‘축하 연락하기’로 편하게 연락 주세요.</p>
   </section>
 
   <div class="divider reveal">
@@ -1328,18 +1395,6 @@
 
     <div class="contact-card">
       <p class="contact-role">GROOM · 신랑측</p>
-
-      <div class="contact-row">
-        <div>
-          <div class="contact-person">신랑 안수현</div>
-          <div class="contact-detail">010-1234-5678</div>
-        </div>
-        <div class="contact-icons">
-          <a class="icon-btn" href="tel:01012345678" aria-label="신랑에게 전화">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          </a>
-        </div>
-      </div>
 
       <div class="contact-row">
         <div>
@@ -1358,18 +1413,12 @@
           <div class="parent-col">
             <div class="contact-person small">아버지 안ㅇㅇ</div>
             <div class="parent-actions">
-              <a class="icon-btn" href="tel:01000000001" aria-label="신랑 아버지께 전화">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            </a>
               <button class="icon-btn copy-account" type="button" data-account="국민은행 000000-00-000000 안ㅇㅇ" aria-label="신랑 아버지 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
             </div>
           </div>
           <div class="parent-col">
             <div class="contact-person small">어머니 이ㅇㅇ</div>
             <div class="parent-actions">
-              <a class="icon-btn" href="tel:01000000002" aria-label="신랑 어머니께 전화">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            </a>
               <button class="icon-btn copy-account" type="button" data-account="국민은행 000000-00-000001 이ㅇㅇ" aria-label="신랑 어머니 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
             </div>
           </div>
@@ -1379,18 +1428,6 @@
 
     <div class="contact-card">
       <p class="contact-role">BRIDE · 신부측</p>
-
-      <div class="contact-row">
-        <div>
-          <div class="contact-person">신부 윤지현</div>
-          <div class="contact-detail">010-8765-4321</div>
-        </div>
-        <div class="contact-icons">
-          <a class="icon-btn" href="tel:01087654321" aria-label="신부에게 전화">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          </a>
-        </div>
-      </div>
 
       <div class="contact-row">
         <div>
@@ -1409,25 +1446,55 @@
           <div class="parent-col">
             <div class="contact-person small">아버지 윤ㅇㅇ</div>
             <div class="parent-actions">
-              <a class="icon-btn" href="tel:01000000003" aria-label="신부 아버지께 전화">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            </a>
               <button class="icon-btn copy-account" type="button" data-account="신한은행 000-000-000000 윤ㅇㅇ" aria-label="신부 아버지 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
             </div>
           </div>
           <div class="parent-col">
             <div class="contact-person small">어머니 박ㅇㅇ</div>
             <div class="parent-actions">
-              <a class="icon-btn" href="tel:01000000004" aria-label="신부 어머니께 전화">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.7 3.9 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.1 2.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            </a>
               <button class="icon-btn copy-account" type="button" data-account="신한은행 000-000-000001 박ㅇㅇ" aria-label="신부 어머니 계좌번호 복사"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    <button class="congrats-btn" id="congratsOpenBtn" type="button">
+      <span>축하 연락하기</span>
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
   </section>
+
+  <!-- ============ 축하 연락하기 팝업 ============ -->
+  <div class="congrats-overlay" id="congratsOverlay" hidden>
+    <div class="congrats-modal" role="dialog" aria-modal="true" aria-labelledby="congratsTitle">
+      <button class="congrats-close" id="congratsClose" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <h3 class="congrats-title serif" id="congratsTitle">축하 연락하기</h3>
+      <p class="congrats-sub">직접 축하의 마음을 전해보세요</p>
+      <div class="congrats-tabs" role="tablist">
+        <button class="congrats-tab active" type="button" role="tab" data-tab="groom">신랑에게</button>
+        <button class="congrats-tab" type="button" role="tab" data-tab="bride">신부에게</button>
+      </div>
+      <div class="congrats-panel" data-panel="groom">
+        <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">안수현</span><span class="congrats-role">신랑</span></div>
+          <div class="congrats-actions"><a class="cg-sms" href="sms:01012345678">문자 보내기</a><a class="cg-tel" href="tel:01012345678">전화하기</a></div></div>
+        <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">안ㅇㅇ</span><span class="congrats-role">신랑 아버지</span></div>
+          <div class="congrats-actions"><a class="cg-sms" href="sms:01000000001">문자 보내기</a><a class="cg-tel" href="tel:01000000001">전화하기</a></div></div>
+        <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">이ㅇㅇ</span><span class="congrats-role">신랑 어머니</span></div>
+          <div class="congrats-actions"><a class="cg-sms" href="sms:01000000002">문자 보내기</a><a class="cg-tel" href="tel:01000000002">전화하기</a></div></div>
+      </div>
+      <div class="congrats-panel" data-panel="bride" hidden>
+        <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">윤지현</span><span class="congrats-role">신부</span></div>
+          <div class="congrats-actions"><a class="cg-sms" href="sms:01087654321">문자 보내기</a><a class="cg-tel" href="tel:01087654321">전화하기</a></div></div>
+        <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">윤ㅇㅇ</span><span class="congrats-role">신부 아버지</span></div>
+          <div class="congrats-actions"><a class="cg-sms" href="sms:01000000003">문자 보내기</a><a class="cg-tel" href="tel:01000000003">전화하기</a></div></div>
+        <div class="congrats-card"><div class="congrats-head"><span class="congrats-name">박ㅇㅇ</span><span class="congrats-role">신부 어머니</span></div>
+          <div class="congrats-actions"><a class="cg-sms" href="sms:01000000004">문자 보내기</a><a class="cg-tel" href="tel:01000000004">전화하기</a></div></div>
+      </div>
+    </div>
+  </div>
 
   <div class="divider reveal">
     <svg viewBox="0 0 120 22" fill="none"><path d="M2 11 C 30 -4, 45 26, 60 11 S 90 -4, 118 11" stroke="#C97B8C" stroke-width="1"/><circle cx="60" cy="11" r="2.4" fill="#C7A08F"/></svg>
@@ -1447,13 +1514,13 @@
           <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10.5" r="1.7" stroke="currentColor" stroke-width="1.5"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
           사진 첨부
         </button>
-        <span class="gb-photo-info" id="gbPhotoInfo">사진은 신랑·신부만 볼 수 있어요 (선택)</span>
+        <span class="gb-photo-info" id="gbPhotoInfo">신랑·신부에게만 보여요 (선택)</span>
       </div>
       <button class="rsvp-submit" type="submit" style="margin-top:14px">방명록 남기기</button>
     </form>
 
     <div class="gb-list" id="gbList">
-      <p class="gb-empty" id="gbEmpty">아직 작성된 방명록이 없어요. 첫 번째 축하 메시지를 남겨주세요!</p>
+      <p class="gb-empty" id="gbEmpty">아직 작성된 방명록이 없어요.<br>첫 번째 축하 메시지를 남겨주세요!</p>
     </div>
   </section>
 
@@ -1809,8 +1876,37 @@
     });
   }
 
+  // 마지막 → 첫 사진(또는 첫 → 마지막)으로 넘어갈 때는 옆으로 확 돌아가지 않고
+  // 다음 사진이 위에서 서서히 나타나는 교차(페이드) 효과를 씁니다.
+  var fading = false;
+  function crossfadeTo(next){
+    fading = true;
+    var ov = document.createElement('div');
+    ov.className = 'gallery-fade';
+    var im = document.createElement('img');
+    im.src = photos[next]; im.alt = '';
+    ov.appendChild(im);
+    viewport.appendChild(ov);
+    void ov.offsetWidth;
+    ov.style.opacity = '1';
+    current = next;
+    countEl.textContent = (current + 1) + ' / ' + photos.length;
+    Array.prototype.forEach.call(dotsWrap.children, function(d, k){ d.classList.toggle('active', k === current); });
+    setTimeout(function(){
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      void track.offsetWidth;
+      track.style.transition = '';
+      ov.remove();
+      fading = false;
+    }, 950);
+  }
+
   function goTo(i){
-    current = (i + photos.length) % photos.length;
+    if (fading) return;
+    var n = photos.length;
+    if (i >= n || i < 0) { crossfadeTo((i + n) % n); return; }
+    current = i;
     update();
   }
 
@@ -2148,6 +2244,22 @@
     rsvpDoneView.hidden = false;
   }
 
+  /* ---------- 축하 연락하기 팝업 ---------- */
+  var cgOverlay = document.getElementById('congratsOverlay');
+  function cgOpen(){ cgOverlay.hidden = false; document.body.style.overflow = 'hidden'; }
+  function cgClose(){ cgOverlay.hidden = true; document.body.style.overflow = ''; }
+  document.getElementById('congratsOpenBtn').addEventListener('click', cgOpen);
+  document.getElementById('congratsClose').addEventListener('click', cgClose);
+  cgOverlay.addEventListener('click', function(e){ if (e.target === cgOverlay) cgClose(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !cgOverlay.hidden) cgClose(); });
+  Array.prototype.forEach.call(cgOverlay.querySelectorAll('.congrats-tab'), function(tab){
+    tab.addEventListener('click', function(){
+      var key = tab.getAttribute('data-tab');
+      Array.prototype.forEach.call(cgOverlay.querySelectorAll('.congrats-tab'), function(t){ t.classList.toggle('active', t === tab); });
+      Array.prototype.forEach.call(cgOverlay.querySelectorAll('.congrats-panel'), function(pn){ pn.hidden = pn.getAttribute('data-panel') !== key; });
+    });
+  });
+
   /* ---------- 방명록 사진 첨부 (Supabase Storage, 비공개 버킷) ---------- */
   var PU_BUCKET = 'wedding-photos';
   var PU_MAX_SIDE = 2000;
@@ -2157,8 +2269,8 @@
 
   function renderGbPhotoInfo(){
     gbPhotoInfo.innerHTML = gbPhotoFiles.length
-      ? '사진 <b>' + gbPhotoFiles.length + '장</b> 선택됨 (신랑·신부만 볼 수 있어요)'
-      : '사진은 신랑·신부만 볼 수 있어요 (선택)';
+      ? '사진 <b>' + gbPhotoFiles.length + '장</b> 선택됨<br>신랑·신부만 볼 수 있어요'
+      : '신랑·신부에게만 보여요 (선택)';
   }
   document.getElementById('gbPhotoBtn').addEventListener('click', function(){ gbPhotoInput.click(); });
   gbPhotoInput.addEventListener('change', function(){
