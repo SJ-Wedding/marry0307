@@ -19,6 +19,7 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
   .card{background:#fff;border-radius:8px;overflow:hidden;border:1px solid rgba(74,44,51,.14);}
   .card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;}
+  .card .who{padding:6px 6px 0;font-size:13px;font-weight:700;}
   .card .meta{display:flex;gap:6px;padding:6px;font-size:11px;align-items:center;justify-content:space-between;}
   .card a,.card button{font-size:11px;padding:4px 8px;border-radius:6px;text-decoration:none;}
   .card a{background:#C97B8C;color:#fff;}
@@ -82,8 +83,18 @@
             if (!item.signedUrl) return;
             var f = files[i];
             var d = new Date(f.created_at);
+            var who = '';
+            try {
+              var hex = f.name.split('__')[0];
+              if (f.name.indexOf('__') > 0 && /^([0-9a-f]{2})+$/.test(hex)) {
+                var bytes = new Uint8Array(hex.match(/../g).map(function(h){ return parseInt(h, 16); }));
+                who = new TextDecoder().decode(bytes);
+              }
+            } catch (e) {}
+            who = who.replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; });
             var card = document.createElement('div'); card.className = 'card';
             card.innerHTML = '<a href="'+item.signedUrl+'" target="_blank" rel="noopener"><img loading="lazy" src="'+item.signedUrl+'" alt=""></a>' +
+              '<div class="who">'+(who || '이름 없음')+'</div>' +
               '<div class="meta"><span>'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.toTimeString().slice(0,5)+'</span>' +
               '<span><a href="'+item.signedUrl+'" download="'+f.name+'">저장</a> <button type="button" data-p="'+f.name+'">삭제</button></span></div>';
             $('grid').appendChild(card);
