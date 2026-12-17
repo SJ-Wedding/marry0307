@@ -21,8 +21,9 @@
   .card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;}
   .card .who{padding:6px 6px 0;font-size:13px;font-weight:700;}
   .card .meta{display:flex;gap:6px;padding:6px;font-size:11px;align-items:center;justify-content:space-between;}
-  .card a,.card button{font-size:11px;padding:4px 8px;border-radius:6px;text-decoration:none;}
+  .card a,.card button{cursor:pointer;font-size:11px;padding:4px 8px;border-radius:6px;text-decoration:none;}
   .card a{background:#C97B8C;color:#fff;}
+  .card button.save{background:#C97B8C;}
   [hidden]{display:none!important;}
 </style>
 </head>
@@ -68,6 +69,28 @@
   $('logout').onclick = function(){ sb.auth.signOut().then(function(){ show(false); }); };
   $('refresh').onclick = load;
 
+  function decodeName(fileName){
+    try {
+      var hex = fileName.split('__')[0];
+      if (fileName.indexOf('__') > 0 && /^([0-9a-f]{2})+$/.test(hex)) {
+        return new TextDecoder().decode(new Uint8Array(hex.match(/../g).map(function(h){ return parseInt(h, 16); })));
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  // 다른 도메인의 파일은 download 속성이 무시되므로, 받아온 뒤 원하는 파일명으로 저장
+  function saveAs(url, filename, btn){
+    var old = btn.textContent; btn.disabled = true; btn.textContent = '...';
+    fetch(url).then(function(r){ return r.blob(); }).then(function(blob){
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = u; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u); }, 5000);
+    }).catch(function(){ alert('저장에 실패했어요. 사진을 눌러 크게 연 뒤 길게 눌러 저장해주세요.'); })
+      .then(function(){ btn.disabled = false; btn.textContent = old; });
+  }
+
   function load(){
     $('grid').innerHTML = '';
     sb.storage.from(BUCKET).list('', { limit: 1000, sortBy: { column: 'created_at', order: 'desc' } })
@@ -77,26 +100,27 @@
         $('count').textContent = '하객 사진 ' + files.length + '장';
         if (!files.length) return;
         var paths = files.map(function(f){ return f.name; });
+        // 사람별 순번 (오래된 사진이 1번): 안수현_1.jpg, 안수현_2.jpg ...
+        var seq = {}, seqOf = new Array(files.length);
+        for (var k = files.length - 1; k >= 0; k--) {
+          var nm = decodeName(files[k].name) || '이름없음';
+          seq[nm] = (seq[nm] || 0) + 1; seqOf[k] = seq[nm];
+        }
         return sb.storage.from(BUCKET).createSignedUrls(paths, 3600).then(function(s){
           if (s.error) { $('count').textContent = '링크 생성 실패: ' + s.error.message; return; }
           s.data.forEach(function(item, i){
             if (!item.signedUrl) return;
             var f = files[i];
             var d = new Date(f.created_at);
-            var who = '';
-            try {
-              var hex = f.name.split('__')[0];
-              if (f.name.indexOf('__') > 0 && /^([0-9a-f]{2})+$/.test(hex)) {
-                var bytes = new Uint8Array(hex.match(/../g).map(function(h){ return parseInt(h, 16); }));
-                who = new TextDecoder().decode(bytes);
-              }
-            } catch (e) {}
-            who = who.replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; });
+            var rawWho = decodeName(f.name);
+            var saveName = (rawWho || '이름없음').replace(/[\\\/:*?"<>|]/g, '') + '_' + seqOf[i] + '.jpg';
+            var who = rawWho.replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; });
             var card = document.createElement('div'); card.className = 'card';
             card.innerHTML = '<a href="'+item.signedUrl+'" target="_blank" rel="noopener"><img loading="lazy" src="'+item.signedUrl+'" alt=""></a>' +
               '<div class="who">'+(who || '이름 없음')+'</div>' +
               '<div class="meta"><span>'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.toTimeString().slice(0,5)+'</span>' +
-              '<span><a href="'+item.signedUrl+'" download="'+f.name+'">저장</a> <button type="button" data-p="'+f.name+'">삭제</button></span></div>';
+              '<span><button type="button" class="save" data-save="1">저장</button> <button type="button" data-p="'+f.name+'">삭제</button></span></div>';
+            card.querySelector('.save').addEventListener('click', function(){ saveAs(item.signedUrl, saveName, this); });
             $('grid').appendChild(card);
           });
         });
