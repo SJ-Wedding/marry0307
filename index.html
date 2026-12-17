@@ -1598,34 +1598,59 @@
   /* ---------- 네이버 지도 (Dynamic Map: 이동/확대 가능) ---------- */
   // 불러오기 실패·인증 실패 시에는 아래 정적 이미지가 그대로 보입니다.
   var VENUE_LAT = 37.5363, VENUE_LNG = 127.0961;
+  var MAP_DEBUG = /[?&]debug=1/.test(location.search);
+  // 주소 끝에 ?debug=1 을 붙여 열면 지도 위에 진행 상태가 표시됩니다 (원인 확인용)
+  function mapLog(msg, isErr){
+    if (isErr) console.error('[naver-map]', msg); else console.log('[naver-map]', msg);
+    if (!MAP_DEBUG) return;
+    var el = document.getElementById('mapDebug');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'mapDebug';
+      el.style.cssText = 'position:absolute;left:0;right:0;bottom:0;z-index:9;background:rgba(0,0,0,.75);color:#fff;font-size:11px;line-height:1.5;padding:6px 8px;white-space:pre-wrap;';
+      var wrap = document.querySelector('.map-img-wrap'); if (wrap) wrap.appendChild(el);
+    }
+    el.textContent += msg + '\n';
+  }
   function showNaverMap(){
     var box = document.getElementById('naverMap');
-    if (!box || !window.naver || !naver.maps) return;
+    if (!box) return;
+    if (!window.naver || !naver.maps) { mapLog('SDK 객체(naver.maps)가 없음', true); return; }
+    var map;
     try {
       box.hidden = false;
       var pos = new naver.maps.LatLng(VENUE_LAT, VENUE_LNG);
-      var map = new naver.maps.Map(box, {
+      map = new naver.maps.Map(box, {
         center: pos, zoom: 17,
         zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT },
         scaleControl: true, mapDataControl: false, logoControl: true
       });
+      mapLog('지도 생성 완료 (크기 ' + box.offsetWidth + 'x' + box.offsetHeight + ')');
+    } catch (err) {
+      box.hidden = true; mapLog('지도 생성 오류: ' + err, true); return;
+    }
+    // 마커가 실패해도 지도는 그대로 보이도록 따로 처리
+    try {
       new naver.maps.Marker({
-        map: map, position: pos,
+        map: map, position: map.getCenter(),
         icon: {
           content: '<div class="nmap-marker"><svg viewBox="0 0 34 34" fill="none"><path d="M17 33c0-9-14-13.2-14-22A14 14 0 0 1 31 11c0 8.8-14 13-14 22z" fill="#C97B8C"/><circle cx="17" cy="11.5" r="4.5" fill="#FFFDF9"/></svg><span>웨딩스퀘어 강변</span></div>',
           anchor: new naver.maps.Point(0, 0)
         }
       });
-    } catch (err) { box.hidden = true; }
+    } catch (err) { mapLog('마커 오류: ' + err, true); }
   }
   // 인증 실패(등록되지 않은 주소 등) 시 지도 영역을 숨기고 정적 이미지로 되돌림
   window.navermap_authFailure = function(){
     var box = document.getElementById('naverMap'); if (box) box.hidden = true;
+    mapLog('인증 실패: NCP Application의 Web 서비스 URL(' + location.origin + ')과 Dynamic Map 설정을 확인하세요', true);
   };
   (function(){
     var sdk = document.getElementById('naverMapsSdk');
     if (window.naver && naver.maps) { showNaverMap(); }
-    else if (sdk) { sdk.addEventListener('load', showNaverMap); }
+    else if (sdk) {
+      sdk.addEventListener('load', showNaverMap);
+      sdk.addEventListener('error', function(){ mapLog('지도 SDK 스크립트를 불러오지 못함 (네트워크/차단)', true); });
+    }
   })();
 
   /* ---------- 지도 이미지 로드 실패 시 무료 대체 지도로 자동 전환 ---------- */
