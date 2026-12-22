@@ -55,6 +55,8 @@
   );
   var BUCKET = 'wedding-photos';
   var $ = function(id){ return document.getElementById(id); };
+  // 하객이 올린 파일 이름·주소는 신뢰하지 않고 항상 이스케이프해서 화면에 넣습니다
+  function esc(str){ return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
 
   function show(loggedIn){ $('login').hidden = loggedIn; $('app').hidden = !loggedIn; if (loggedIn) load(); }
 
@@ -117,10 +119,12 @@
             var saveName = (rawWho || '이름없음').replace(/[\\\/:*?"<>|]/g, '') + '_' + seqOf[i] + '.jpg';
             var who = rawWho.replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; });
             var card = document.createElement('div'); card.className = 'card';
-            card.innerHTML = '<a href="'+item.signedUrl+'" target="_blank" rel="noopener"><img loading="lazy" src="'+item.signedUrl+'" alt=""></a>' +
+            var safeUrl = esc(item.signedUrl);
+            card.innerHTML = '<a href="'+safeUrl+'" target="_blank" rel="noopener"><img loading="lazy" src="'+safeUrl+'" alt=""></a>' +
               '<div class="who">'+(who || '이름 없음')+'</div>' +
               '<div class="meta"><span>'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.toTimeString().slice(0,5)+'</span>' +
-              '<div class="btns"><button type="button" class="save" data-save="1">저장</button><button type="button" data-p="'+f.name+'">삭제</button></div></div>';
+              '<div class="btns"><button type="button" class="save" data-save="1">저장</button><button type="button" class="del">삭제</button></div></div>';
+            card.querySelector('.del').setAttribute('data-p', f.name);
             card.querySelector('.save').addEventListener('click', function(){ saveAs(item.signedUrl, saveName, this); });
             $('grid').appendChild(card);
           });
