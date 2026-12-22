@@ -2205,16 +2205,27 @@
 
   // 이 기기(브라우저)에서 내가 남긴 방명록 id 목록 — 그 글에만 삭제 버튼을 보여줍니다.
   function getMyGbIds(){
-    try { return JSON.parse(localStorage.getItem('gbMyEntries') || '[]'); }
+    try { return JSON.parse(localStorage.getItem('gbMyEntries') || '[]').map(String); }
     catch (e) { return []; }
+  }
+  // 이 기기의 비밀 번호표: 글을 쓸 때 서버에 함께 저장하고, 삭제할 때 같은 번호표여야만 지워집니다
+  function getOwnerToken(){
+    var t = '';
+    try { t = localStorage.getItem('gbOwnerToken') || ''; } catch (e) {}
+    if (!t) {
+      if (window.crypto && crypto.randomUUID) { t = crypto.randomUUID(); }
+      else { t = (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + '0000000000000000').slice(0, 32); }
+      try { localStorage.setItem('gbOwnerToken', t); } catch (e) {}
+    }
+    return t;
   }
   function addMyGbId(id){
     var ids = getMyGbIds();
-    ids.push(id);
+    ids.push(String(id));
     try { localStorage.setItem('gbMyEntries', JSON.stringify(ids)); } catch (e) {}
   }
   function removeMyGbId(id){
-    var ids = getMyGbIds().filter(function(x){ return x !== id; });
+    var ids = getMyGbIds().filter(function(x){ return x !== String(id); });
     try { localStorage.setItem('gbMyEntries', JSON.stringify(ids)); } catch (e) {}
   }
 
@@ -2228,7 +2239,7 @@
     gbEmpty.hidden = true;
     var myIds = getMyGbIds();
     gbList.innerHTML = rows.map(function(item){
-      var canDelete = myIds.indexOf(item.id) !== -1;
+      var canDelete = myIds.indexOf(String(item.id)) !== -1;
       return (
         '<div class="gb-item" data-id="' + item.id + '">' +
           '<div class="gb-item-head">' +
@@ -2282,13 +2293,13 @@
       var photos = gbPhotoFiles.slice();
       if (photos.length) showToast('사진을 올리는 중이에요. 잠시만 기다려주세요');
 
-      sb.from('guestbook').insert({ name: name, message: message }).select()
+      sb.rpc('add_guestbook', { p_name: name, p_message: message, p_token: getOwnerToken() })
         .then(function(res){
           if (res.error) {
             showToast('등록에 실패했습니다. 잠시 후 다시 시도해주세요');
             return;
           }
-          if (res.data && res.data[0]) { addMyGbId(res.data[0].id); }
+          if (res.data) { addMyGbId(res.data); }
           gbForm.reset();
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           loadGbList();
@@ -2308,9 +2319,9 @@
       var id = itemEl.getAttribute('data-id');
       if (!window.confirm('작성하신 방명록을 삭제할까요? 되돌릴 수 없습니다.')) return;
 
-      sb.from('guestbook').delete().eq('id', id)
+      sb.rpc('delete_my_guestbook', { p_id: String(id), p_token: getOwnerToken() })
         .then(function(res){
-          if (res.error) {
+          if (res.error || res.data !== true) {
             showToast('삭제에 실패했습니다');
           } else {
             removeMyGbId(id);
