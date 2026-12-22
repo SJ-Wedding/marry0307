@@ -2259,7 +2259,13 @@
   function loadGbList(){
     sb.from('guestbook').select('*').order('created_at', { ascending: false })
       .then(function(res){
-        if (res.error) { showToast('방명록을 불러오지 못했습니다'); return; }
+        if (res.error) {
+          showToast('방명록을 불러오지 못했습니다');
+          if (window.console) console.error('guestbook load error', res.error);
+          gbList.innerHTML = '<p class="gb-empty">방명록을 불러오지 못했어요.<br><span style="font-size:11px;opacity:.7">' +
+            escapeHtml((res.error.message || '') + (res.error.code ? ' (' + res.error.code + ')' : '')) + '</span></p>';
+          return;
+        }
         renderGbList(res.data);
       });
   }
