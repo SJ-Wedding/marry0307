@@ -2271,7 +2271,10 @@
   }
 
   if (GB_READY && window.supabase) {
-    sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+    // 하객 페이지는 항상 '비로그인(anon)'으로만 동작: 같은 브라우저에 남은 관리자 로그인 정보를 읽지 않음
+    sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
     loadGbList();
 
     // 다른 방문자가 방명록을 남기면 실시간으로 갱신 (Supabase에서 Realtime 활성화 필요)
