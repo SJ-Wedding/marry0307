@@ -19,11 +19,12 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
   .card{background:#fff;border-radius:8px;overflow:hidden;border:1px solid rgba(74,44,51,.14);}
   .card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;}
-  .card .who{padding:6px 6px 0;font-size:13px;font-weight:700;}
-  .card .meta{display:flex;gap:6px;padding:6px;font-size:11px;align-items:center;justify-content:space-between;}
-  .card a,.card button{cursor:pointer;font-size:11px;padding:4px 8px;border-radius:6px;text-decoration:none;}
-  .card a{background:#C97B8C;color:#fff;}
-  .card button.save{background:#C97B8C;}
+  .card > a{display:block;background:none;padding:0;border-radius:0;}
+  .card .who{padding:8px 10px 0;font-size:13px;font-weight:700;word-break:break-all;}
+  .card .meta{display:flex;flex-direction:column;gap:6px;padding:6px 10px 10px;font-size:11px;color:#7a5a62;}
+  .card .btns{display:flex;gap:6px;}
+  .card .btns button{flex:1;cursor:pointer;font-size:12px;padding:7px 0;border-radius:6px;border:0;color:#fff;background:#9C4F62;}
+  .card .btns button.save{background:#C97B8C;}
   [hidden]{display:none!important;}
 </style>
 </head>
@@ -119,7 +120,7 @@
             card.innerHTML = '<a href="'+item.signedUrl+'" target="_blank" rel="noopener"><img loading="lazy" src="'+item.signedUrl+'" alt=""></a>' +
               '<div class="who">'+(who || '이름 없음')+'</div>' +
               '<div class="meta"><span>'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.toTimeString().slice(0,5)+'</span>' +
-              '<span><button type="button" class="save" data-save="1">저장</button> <button type="button" data-p="'+f.name+'">삭제</button></span></div>';
+              '<div class="btns"><button type="button" class="save" data-save="1">저장</button><button type="button" data-p="'+f.name+'">삭제</button></div></div>';
             card.querySelector('.save').addEventListener('click', function(){ saveAs(item.signedUrl, saveName, this); });
             $('grid').appendChild(card);
           });
