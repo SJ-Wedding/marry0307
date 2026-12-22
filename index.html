@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#4A2C33">
 <meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow, noarchive">
 
 <!-- 카카오톡 등에서 공유 시 미리보기 (Open Graph) -->
 <meta property="og:type" content="website">
@@ -2050,7 +2051,7 @@
     // 구글 폼은 CORS 응답을 주지 않으므로 no-cors로 전송하고 성공으로 간주합니다.
     fetch(RSVP_CONFIG.formActionUrl, { method: 'POST', mode: 'no-cors', body: data })
       .then(function(){ rsvpSubmitDone(); })
-      .catch(function(){ rsvpSubmitDone(); })
+      .catch(function(){ showToast('전달에 실패했어요. 인터넷 연결을 확인하고 다시 눌러주세요'); })
       .finally(function(){
         submitBtn.disabled = false;
         submitBtn.textContent = '전달하기';
@@ -2087,9 +2088,9 @@
   document.getElementById('calIcs').addEventListener('click', function(){
     var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//wedding//KO','BEGIN:VEVENT',
       'UID:wedding-20270307@sj-wedding','DTSTAMP:20261217T000000Z',
-      'DTSTART;TZID=Asia/Seoul:20270307T112000','DTEND;TZID=Asia/Seoul:20270307T123000',
+      'DTSTART:20270307T022000Z','DTEND:20270307T033000Z',
       'SUMMARY:수현 ♡ 지현 결혼식','LOCATION:웨딩스퀘어 강변 4층 그레이스홀 (서울 광진구 광나루로56길 85)',
-      'END:VEVENT','END:VCALENDAR'].join('\r\n');
+      'END:VEVENT','END:VCALENDAR',''].join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     a.download = 'wedding.ics';
