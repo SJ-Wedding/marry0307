@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&text=%EC%84%9C%EB%A1%9C%EC%9D%98%20%EA%B3%84%EC%A0%88%EC%9D%84%20%EC%A7%80%EB%82%98%2C%20%ED%95%98%EB%82%98%EA%B0%80%20%EB%90%A9%EB%8B%88%EB%8B%A4.&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 
 <style>
@@ -1117,6 +1118,35 @@
   .rsvp-done-icon svg{width:24px;height:24px;}
   .rsvp-done-title{font-size:19px;font-weight:600;margin:0 0 8px;}
   .rsvp-done-desc{font-size:13.5px;color:var(--ink-soft);margin-bottom:22px;}
+
+  /* ============ 첫 진입 인트로 (손글씨로 한 글자씩 써지는 문구) ============ */
+  .intro-overlay{
+    position:fixed;inset:0;z-index:500;
+    background:rgba(30,14,20,.66);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    opacity:1;transition:opacity .6s ease;
+    cursor:pointer;
+  }
+  .intro-overlay.hide{opacity:0;pointer-events:none;}
+  .intro-script{
+    font-family:'Nanum Pen Script','Noto Serif KR',cursive;
+    font-size:38px;line-height:1.55;color:#fff;text-align:center;margin:0;padding:0 24px;
+    text-shadow:0 2px 14px rgba(0,0,0,.45);
+  }
+  .intro-script .ch{
+    display:inline-block;
+    clip-path:inset(-25% 100% -25% -5%);
+    animation:inkWrite .32s ease-out forwards;
+    animation-delay:calc(var(--i) * .105s);
+  }
+  @keyframes inkWrite{to{clip-path:inset(-25% -10% -25% -5%);}}
+  .intro-skip{position:absolute;bottom:34px;font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.5px;}
+  @media (prefers-reduced-motion: reduce){
+    .intro-script .ch{animation:none;clip-path:none;}
+  }
+  .rsvp-welcome{text-align:center;padding:14px 4px 4px;}
+  .rsvp-welcome .rsvp-ghost{margin-top:10px;}
 </style>
 </head>
 <body>
@@ -1432,6 +1462,11 @@
 
 </div>
 
+<div class="intro-overlay" id="introOverlay" hidden>
+  <p class="intro-script" id="introScript">서로의 계절을 지나,<br>하나가 됩니다.</p>
+  <p class="intro-skip">화면을 누르면 건너뜁니다</p>
+</div>
+
 <div class="toast" id="toast">복사되었습니다</div>
 
 <!-- ============ 참석 여부 전달 (RSVP) ============ -->
@@ -1445,6 +1480,14 @@
     <button class="rsvp-close" id="rsvpClose" type="button" aria-label="닫기">
       <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
+
+    <div id="rsvpWelcomeView" class="rsvp-welcome" hidden>
+      <p class="rsvp-eyebrow">참석 여부</p>
+      <h3 class="rsvp-title serif">참석해 주실 수 있을까요?</h3>
+      <p class="rsvp-desc">잠깐이면 돼요. 신랑·신부에게 바로 전달됩니다.</p>
+      <button class="rsvp-submit" id="rsvpWelcomeYes" type="button">참석</button>
+      <button class="rsvp-ghost" id="rsvpWelcomeLater" type="button">다음에 할게요 (둘러보기)</button>
+    </div>
 
     <div id="rsvpFormView">
       <p class="rsvp-eyebrow">참석 여부</p>
@@ -1574,6 +1617,7 @@
 
   /* ---------- 진입 시 꽃잎 효과 ---------- */
   var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var startPetals = function(){};
   var canvas = document.getElementById('petalCanvas');
   if (canvas && !prefersReducedMotion) {
     var ctx = canvas.getContext('2d');
@@ -1663,7 +1707,8 @@
         canvas.style.display = 'none';
       }
     }
-    rafId = requestAnimationFrame(tick);
+    var petalsStarted = false;
+    startPetals = function(){ if (petalsStarted) return; petalsStarted = true; startTime = null; rafId = requestAnimationFrame(tick); };
   } else if (canvas) {
     canvas.style.display = 'none';
   }
@@ -1983,6 +2028,7 @@
   var rsvpDoneClose = document.getElementById('rsvpDoneClose');
 
   var rsvpAlreadyView = document.getElementById('rsvpAlreadyView');
+  var rsvpWelcomeView = document.getElementById('rsvpWelcomeView');
   var rsvpDeclineView = document.getElementById('rsvpDeclineView');
   var rsvpDetail = document.getElementById('rsvpDetail');
   var rsvpEditNote = document.getElementById('rsvpEditNote');
@@ -2003,6 +2049,7 @@
     rsvpDoneView.hidden = true;
     rsvpDeclineView.hidden = true;
     rsvpAlreadyView.hidden = true;
+    rsvpWelcomeView.hidden = true;
     rsvpEditNote.hidden = true;
     rsvpForm.reset();
     syncRsvpDetail();
@@ -2015,6 +2062,7 @@
   });
   function rsvpWasSent(){ try { return localStorage.getItem('rsvpSent') === '1'; } catch (e) { return false; } }
   function openRsvp(){
+    rsvpWelcomeView.hidden = true;
     if (rsvpWasSent()) {
       // 이미 작성했다면 입력 폼/전달 버튼 없이 '작성 완료' 안내만 보여줌
       rsvpFormView.hidden = true; rsvpDoneView.hidden = true; rsvpAlreadyView.hidden = false;
@@ -2025,17 +2073,58 @@
   function closeRsvp(){
     rsvpOverlay.classList.remove('open');
     document.body.style.overflow = '';
+    startPetals();   // 팝업이 닫히면 꽃잎 효과 시작 (한 번만)
   }
 
   rsvpFab.addEventListener('click', openRsvp);
 
-  // 처음 진입하면 참석 여부 팝업을 먼저 보여줌 (이미 전달했거나, 이번 방문에서 이미 보여줬다면 생략)
-  try {
-    if (!rsvpWasSent() && sessionStorage.getItem('rsvpPrompted') !== '1') {
-      sessionStorage.setItem('rsvpPrompted', '1');
-      setTimeout(openRsvp, 900);
+  // 처음 진입 플로우: 문구(손글씨) → 참석 여부 팝업(참석 / 다음에 할게요) → 팝업이 닫히면 꽃잎
+  document.getElementById('rsvpWelcomeYes').addEventListener('click', function(){
+    rsvpWelcomeView.hidden = true; rsvpFormView.hidden = false;
+  });
+  document.getElementById('rsvpWelcomeLater').addEventListener('click', function(){
+    closeRsvp(); resetRsvpViews();
+  });
+  function openRsvpWelcome(){
+    rsvpFormView.hidden = true; rsvpDoneView.hidden = true; rsvpDeclineView.hidden = true;
+    rsvpAlreadyView.hidden = true; rsvpWelcomeView.hidden = false;
+    rsvpOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  (function runIntro(){
+    var seen = false;
+    try { seen = sessionStorage.getItem('introSeen') === '1'; } catch (e) {}
+    if (seen) { startPetals(); return; }            // 같은 방문에서 새로고침: 바로 꽃잎
+
+    var ov = document.getElementById('introOverlay');
+    var sc = document.getElementById('introScript');
+    // 글자를 하나씩 감싸서 순서대로 '써지는' 효과를 줌
+    var idx = 0;
+    sc.innerHTML = Array.prototype.map.call(sc.innerHTML.split('<br>'), function(line){
+      return Array.prototype.map.call(line, function(ch){
+        if (ch === ' ') return ' ';
+        return '<span class="ch" style="--i:' + (idx++) + '">' + ch + '</span>';
+      }).join('');
+    }).join('<br>');
+    try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
+    ov.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    var done = false;
+    function finish(){
+      if (done) return; done = true;
+      ov.classList.add('hide');
+      document.body.style.overflow = '';
+      setTimeout(function(){
+        ov.hidden = true;
+        if (!rsvpWasSent()) { openRsvpWelcome(); } else { startPetals(); }
+      }, 600);
     }
-  } catch (e) {}
+    ov.addEventListener('click', finish);
+    var writeMs = prefersReducedMotion ? 0 : (idx * 105 + 320);   // 다 써지는 시간
+    setTimeout(finish, writeMs + 900);                             // 다 쓴 뒤 잠깐 머물렀다가 사라짐
+  })();
   rsvpClose.addEventListener('click', closeRsvp);
   rsvpOverlay.addEventListener('click', function(e){
     if (e.target === rsvpOverlay) closeRsvp();
