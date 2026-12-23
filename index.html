@@ -1817,10 +1817,13 @@
     crossfadeTo(next);
   }
 
-  // 10초 동안 조작이 없으면 자동으로 다음 사진으로 넘어갑니다.
+  // 갤러리가 화면에 보이는 동안, 10초 동안 조작이 없으면 자동으로 다음 사진으로 넘어갑니다.
   var autoAdvanceTimer = null;
+  var galleryVisible = !('IntersectionObserver' in window);
   function startAutoAdvance(){
     if (autoAdvanceTimer) clearInterval(autoAdvanceTimer);
+    autoAdvanceTimer = null;
+    if (!galleryVisible) return;
     autoAdvanceTimer = setInterval(function(){ goTo(current + 1); }, 10000);
   }
   function goToManual(i){
@@ -1853,6 +1856,15 @@
 
   update();
   startAutoAdvance();
+  // 사진이 절반 이상 보일 때부터 시간을 세고, 화면에서 벗어나면 멈춤
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(entries){
+      var visible = entries[entries.length - 1].intersectionRatio >= 0.5;
+      if (visible === galleryVisible) return;
+      galleryVisible = visible;
+      startAutoAdvance();
+    }, { threshold: [0, 0.5] }).observe(viewport);
+  }
 
   /* ---------- 사진 전체보기 팝업 (작은 그리드 + 큰 화면 보기) ---------- */
   var lightboxOverlay = document.getElementById('lightboxOverlay');
