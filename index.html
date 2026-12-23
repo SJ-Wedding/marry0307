@@ -2075,6 +2075,7 @@
   function closeRsvp(){
     rsvpOverlay.classList.remove('open');
     document.body.style.overflow = '';
+    document.documentElement.classList.remove('intro-on');   // 숨겨둔 원래 문구를 다시 보여줌
     startPetals();   // 팝업이 닫히면 꽃잎 효과 시작 (한 번만)
   }
 
@@ -2120,12 +2121,11 @@
     function finish(){
       if (done) return; done = true;
       ov.classList.add('hide');
-      document.documentElement.classList.remove('intro-on');
       document.body.style.overflow = '';
-      setTimeout(function(){
-        ov.hidden = true;
-        if (!rsvpWasSent()) { openRsvpWelcome(); } else { startPetals(); }
-      }, 600);
+      setTimeout(function(){ ov.hidden = true; }, 600);
+      // 문구가 사라지는 즉시 팝업을 띄움 (원래 문구는 팝업이 닫힐 때까지 숨겨둠)
+      if (!rsvpWasSent()) { openRsvpWelcome(); }
+      else { document.documentElement.classList.remove('intro-on'); startPetals(); }
     }
     ov.addEventListener('click', finish);
     var writeMs = prefersReducedMotion ? 0 : (idx * 105 + 320);   // 다 써지는 시간
