@@ -2015,6 +2015,14 @@
   }
 
   rsvpFab.addEventListener('click', openRsvp);
+
+  // 처음 진입하면 참석 여부 팝업을 먼저 보여줌 (이미 전달했거나, 이번 방문에서 이미 보여줬다면 생략)
+  try {
+    if (!rsvpWasSent() && sessionStorage.getItem('rsvpPrompted') !== '1') {
+      sessionStorage.setItem('rsvpPrompted', '1');
+      setTimeout(openRsvp, 900);
+    }
+  } catch (e) {}
   rsvpClose.addEventListener('click', closeRsvp);
   rsvpOverlay.addEventListener('click', function(e){
     if (e.target === rsvpOverlay) closeRsvp();
