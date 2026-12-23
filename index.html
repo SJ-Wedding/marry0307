@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<script>try{if(sessionStorage.getItem('introSeen')!=='1')document.documentElement.classList.add('intro-on');}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&text=%EC%84%9C%EB%A1%9C%EC%9D%98%20%EA%B3%84%EC%A0%88%EC%9D%84%20%EC%A7%80%EB%82%98%2C%20%ED%95%98%EB%82%98%EA%B0%80%20%EB%90%A9%EB%8B%88%EB%8B%A4.&display=swap">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 
@@ -1122,15 +1123,14 @@
   /* ============ 첫 진입 인트로 (손글씨로 한 글자씩 써지는 문구) ============ */
   .intro-overlay{
     position:fixed;inset:0;z-index:500;
-    background:rgba(30,14,20,.66);
-    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:transparent;
     opacity:1;transition:opacity .6s ease;
     cursor:pointer;
   }
   .intro-overlay.hide{opacity:0;pointer-events:none;}
   .intro-script{
     font-family:'Nanum Pen Script','Noto Serif KR',cursive;
+    position:absolute;left:0;right:0;top:62%;transform:translateY(-50%);
     font-size:38px;line-height:1.55;color:#fff;text-align:center;margin:0;padding:0 24px;
     text-shadow:0 2px 14px rgba(0,0,0,.45);
   }
@@ -1145,6 +1145,8 @@
   @media (prefers-reduced-motion: reduce){
     .intro-script .ch{animation:none;clip-path:none;}
   }
+  html.intro-on .hero-content, html.intro-on .quicknav, html.intro-on .fs-toggle, html.intro-on .rsvp-fab, html.intro-on .scroll-cue{opacity:0;}
+  .hero-content{transition:opacity .7s ease;}
   .rsvp-welcome{text-align:center;padding:14px 4px 4px;}
   .rsvp-welcome .rsvp-ghost{margin-top:10px;}
 </style>
@@ -2095,7 +2097,7 @@
   (function runIntro(){
     var seen = false;
     try { seen = sessionStorage.getItem('introSeen') === '1'; } catch (e) {}
-    if (seen) { startPetals(); return; }            // 같은 방문에서 새로고침: 바로 꽃잎
+    if (seen) { document.documentElement.classList.remove('intro-on'); startPetals(); return; }            // 같은 방문에서 새로고침: 바로 꽃잎
 
     var ov = document.getElementById('introOverlay');
     var sc = document.getElementById('introScript');
@@ -2109,12 +2111,16 @@
     }).join('<br>');
     try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
     ov.hidden = false;
+    // 문구를 '결혼합니다' 문구가 있는 위치에 맞춰 띄움 (그동안 원래 문구는 숨기고 배경 사진만 보임)
+    var ht = document.querySelector('.hero-title');
+    if (ht) { var r = ht.getBoundingClientRect(); sc.style.top = (r.top + r.height / 2) + 'px'; }
     document.body.style.overflow = 'hidden';
 
     var done = false;
     function finish(){
       if (done) return; done = true;
       ov.classList.add('hide');
+      document.documentElement.classList.remove('intro-on');
       document.body.style.overflow = '';
       setTimeout(function(){
         ov.hidden = true;
