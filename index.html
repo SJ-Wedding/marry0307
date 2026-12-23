@@ -990,7 +990,7 @@
     justify-content:center;
     opacity:0;
     pointer-events:none;
-    transition:opacity .25s ease;
+    transition:opacity .6s ease;
   }
   .rsvp-overlay.open{opacity:1;pointer-events:auto;}
   @media (min-width:560px){
@@ -1123,11 +1123,14 @@
   /* ============ 첫 진입 인트로 (손글씨로 한 글자씩 써지는 문구) ============ */
   .intro-overlay{
     position:fixed;inset:0;z-index:500;
-    background:transparent;
-    opacity:1;transition:opacity .6s ease;
+    background:rgba(30,14,20,.26);            /* 팝업 딤드(.55)보다 흐리게 */
+    transition:background .6s ease;
     cursor:pointer;
   }
-  .intro-overlay.hide{opacity:0;pointer-events:none;}
+  .intro-overlay.hide{pointer-events:none;}
+  .intro-overlay.clear{background:rgba(30,14,20,0);}
+  .intro-overlay.hide .intro-script, .intro-overlay.hide .intro-skip{opacity:0;}
+  .intro-script, .intro-skip{transition:opacity .35s ease;}
   .intro-script{
     font-family:'Nanum Pen Script','Noto Serif KR',cursive;
     position:absolute;left:0;right:0;top:62%;transform:translateY(-50%);
@@ -2122,10 +2125,11 @@
       if (done) return; done = true;
       ov.classList.add('hide');
       document.body.style.overflow = '';
-      setTimeout(function(){ ov.hidden = true; }, 600);
-      // 문구가 사라지는 즉시 팝업을 띄움 (원래 문구는 팝업이 닫힐 때까지 숨겨둠)
-      if (!rsvpWasSent()) { openRsvpWelcome(); }
-      else { document.documentElement.classList.remove('intro-on'); startPetals(); }
+      setTimeout(function(){ ov.hidden = true; }, 1100);
+      // 글자가 먼저 사라진 뒤(0.35s) 팝업을 띄움. 인트로 딤드는 팝업 딤드가 올라오는 동안 함께 서서히 빠져서
+      // 화면 밝기가 끊기지 않고 이어짐 (원래 문구는 팝업이 닫힐 때까지 숨겨둠)
+      if (!rsvpWasSent()) { setTimeout(function(){ openRsvpWelcome(); ov.classList.add('clear'); }, 350); }
+      else { ov.classList.add('clear'); document.documentElement.classList.remove('intro-on'); startPetals(); }
     }
     ov.addEventListener('click', finish);
     var writeMs = prefersReducedMotion ? 0 : (idx * 105 + 320);   // 다 써지는 시간
