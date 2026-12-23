@@ -1137,16 +1137,18 @@
     font-size:38px;line-height:1.55;color:#fff;text-align:center;margin:0;padding:0 24px;
     text-shadow:0 2px 14px rgba(0,0,0,.45);
   }
+  .intro-script{visibility:hidden;}
+  .intro-script.go{visibility:visible;}
   .intro-script .ch{
     display:inline-block;
-    clip-path:inset(-25% 100% -25% -5%);
-    animation:inkWrite .32s ease-out forwards;
+    opacity:0;
+    animation:inkIn .28s ease-out forwards;
     animation-delay:calc(var(--i) * .105s);
   }
-  @keyframes inkWrite{to{clip-path:inset(-25% -10% -25% -5%);}}
+  @keyframes inkIn{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:none;}}
   .intro-skip{position:absolute;bottom:34px;font-size:12px;color:rgba(255,255,255,.6);letter-spacing:.5px;}
   @media (prefers-reduced-motion: reduce){
-    .intro-script .ch{animation:none;clip-path:none;}
+    .intro-script .ch{animation:none;opacity:1;}
   }
   html.intro-on .hero-content, html.intro-on .quicknav, html.intro-on .fs-toggle, html.intro-on .rsvp-fab, html.intro-on .scroll-cue{opacity:0;}
   .hero-content{transition:opacity .7s ease;}
@@ -2128,12 +2130,20 @@
       setTimeout(function(){ ov.hidden = true; }, 1100);
       // 글자가 먼저 사라진 뒤(0.35s) 팝업을 띄움. 인트로 딤드는 팝업 딤드가 올라오는 동안 함께 서서히 빠져서
       // 화면 밝기가 끊기지 않고 이어짐 (원래 문구는 팝업이 닫힐 때까지 숨겨둠)
-      if (!rsvpWasSent()) { setTimeout(function(){ openRsvpWelcome(); ov.classList.add('clear'); }, 350); }
+      if (!rsvpWasSent()) { setTimeout(function(){ openRsvpWelcome(); ov.classList.add('clear'); }, 420); }
       else { ov.classList.add('clear'); document.documentElement.classList.remove('intro-on'); startPetals(); }
     }
     ov.addEventListener('click', finish);
-    var writeMs = prefersReducedMotion ? 0 : (idx * 105 + 320);   // 다 써지는 시간
-    setTimeout(finish, writeMs + 900);                             // 다 쓴 뒤 잠깐 머물렀다가 사라짐
+    // 글씨체가 로드된 뒤에 쓰기 시작 (로드 전 기본 서체가 잠깐 보였다가 바뀌는 현상 방지, 최대 1.5초 대기)
+    var started = false;
+    function startWriting(){
+      if (started || done) return; started = true;
+      sc.classList.add('go');
+      var writeMs = prefersReducedMotion ? 0 : (idx * 105 + 280);
+      setTimeout(finish, writeMs + 900);
+    }
+    try { document.fonts.load("38px 'Nanum Pen Script'", '서로의 계절을 지나, 하나가 됩니다.').then(startWriting, startWriting); } catch (e) { startWriting(); }
+    setTimeout(startWriting, 1500);
   })();
   rsvpClose.addEventListener('click', closeRsvp);
   rsvpOverlay.addEventListener('click', function(e){
