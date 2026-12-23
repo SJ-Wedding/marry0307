@@ -2050,7 +2050,13 @@
     rsvpFormView.hidden = false;
     rsvpEditNote.hidden = false;
   });
+  // 팝업이 서서히 사라지는 동안(0.6초) 화면 내용이 바뀌어 깜빡이지 않도록, 사라진 뒤에 초기화
+  var rsvpResetTimer = null;
   function resetRsvpViews(){
+    clearTimeout(rsvpResetTimer);
+    rsvpResetTimer = setTimeout(resetRsvpViewsNow, 700);
+  }
+  function resetRsvpViewsNow(){
     rsvpFormView.hidden = false;
     rsvpDoneView.hidden = true;
     rsvpDeclineView.hidden = true;
@@ -2068,6 +2074,7 @@
   });
   function rsvpWasSent(){ try { return localStorage.getItem('rsvpSent') === '1'; } catch (e) { return false; } }
   function openRsvp(){
+    clearTimeout(rsvpResetTimer);
     rsvpWelcomeView.hidden = true;
     if (rsvpWasSent()) {
       // 이미 작성했다면 입력 폼/전달 버튼 없이 '작성 완료' 안내만 보여줌
@@ -2093,6 +2100,7 @@
     closeRsvp(); resetRsvpViews();
   });
   function openRsvpWelcome(){
+    clearTimeout(rsvpResetTimer);
     rsvpFormView.hidden = true; rsvpDoneView.hidden = true; rsvpDeclineView.hidden = true;
     rsvpAlreadyView.hidden = true; rsvpWelcomeView.hidden = false;
     rsvpOverlay.classList.add('open');
