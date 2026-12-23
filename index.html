@@ -1590,12 +1590,16 @@
   "use strict";
 
   /* ---------- iOS 주소창 높이 이슈 보정 (100vh 대신 실측 높이 사용) ---------- */
+  // 인앱 브라우저의 상·하단 메뉴가 나타나고 사라질 때마다 높이를 다시 재면 히어로 사진이
+  // 확대·축소되어 보이므로, 처음 잰 높이를 고정하고 화면 폭이 바뀔 때(가로/세로 회전)만 다시 잼
+  var vhWidth = 0;
   function setVH(){
+    if (window.innerWidth === vhWidth) return;
+    vhWidth = window.innerWidth;
     document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px');
   }
   setVH();
   window.addEventListener('resize', setVH);
-  window.addEventListener('orientationchange', setVH);
 
   /* ---------- 지도 이미지 로드 실패 시 무료 대체 지도로 자동 전환 ---------- */
   var mapImg = document.getElementById('mapImg');
