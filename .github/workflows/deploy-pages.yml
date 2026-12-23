@@ -1,0 +1,40 @@
+name: Deploy Pages
+
+# main 에 반영되면 자동 배포됩니다. 연락처(전화·계좌)는 저장소에 두지 않고
+# Secrets 의 CONTACTS(JSON) 값을 배포 직전에 끼워 넣습니다.
+# 연락처를 바꾼 뒤에는 Actions 탭 > Deploy Pages > Run workflow 로 다시 배포하세요.
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 연락처 끼워 넣기 및 배포 파일 준비
+        env:
+          CONTACTS: ${{ secrets.CONTACTS }}
+        run: |
+          mkdir _site
+          python3 scripts/inject_contacts.py index.html _site/index.html
+          cp admin.html hero.jpg [0-9]*.jpg _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

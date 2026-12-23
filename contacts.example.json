@@ -1,0 +1,8 @@
+{
+  "groom":        { "phone": "010-0000-0000", "bank": "OO은행", "account": "000-000-000000" },
+  "groom_father": { "phone": "010-0000-0000", "bank": "OO은행", "account": "000-000-000000" },
+  "groom_mother": { "phone": "010-0000-0000", "bank": "OO은행", "account": "000-000-000000" },
+  "bride":        { "phone": "010-0000-0000", "bank": "OO은행", "account": "000-000-000000" },
+  "bride_father": { "phone": "010-0000-0000", "bank": "OO은행", "account": "000-000-000000" },
+  "bride_mother": { "phone": "010-0000-0000", "bank": "OO은행", "account": "000-000-000000" }
+}
